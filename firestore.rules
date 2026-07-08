@@ -1,13 +1,202 @@
-// Fail-closed placeholder. Real org-scoped RBAC rules (tenancy isolation,
-// rolePermissions-driven checks, audit-collection server-write-only) land
-// with the RBAC feature — see docs/ARCHITECTURE.md §7/§8 and Phase 4 of
-// docs/plan/milestone-1.md. This file intentionally denies everything so
-// there is no accidental open-write window before that lands, and is
-// expected to be replaced wholesale (not patched) by that work.
+// SiteLog — Firestore security rules (NFR-5, RBAC-9, AUD-4).
+//
+// ACCESS MODEL (see docs/ARCHITECTURE.md §4/§6/§7/§8 for the full design):
+//
+//  * Every mutation in M1 goes through a Next.js Server Action using the
+//    Firebase Admin SDK, which BYPASSES these rules entirely. These rules
+//    are defense-in-depth for the current server-only write path, and the
+//    *only* enforcement layer for the direct client-side reads M2's
+//    dashboards are expected to add (ARCHITECTURE.md §6) — they must
+//    already be correct before that lands, hence emulator tests now.
+//  * Client writes are DENIED on every collection, unconditionally,
+//    regardless of role — `entries`/`instances` (M2, not created yet),
+//    `sites`, `members`, `rolePermissions`, `invites`, and every audit
+//    collection. There is no role, including Owner, for which a client SDK
+//    write is ever permitted.
+//  * Org-scoped multi-tenancy: every read requires the requester to be a
+//    signed-in member of the org that owns the document (a row in
+//    `organisations/{orgId}/members/{uid}` — ADR-2's source of truth, not
+//    the `users/{uid}/orgs` mirror, since rules need the org->member
+//    direction). A member of org A can never read org B's documents, even
+//    with a guessed/enumerated id — every `match` below re-derives
+//    membership from the *current* `orgId` path segment.
+//  * Permission-aware reads: rather than duplicating RBAC-2's launch
+//    matrix as a second, hand-maintained copy in rules language, `hasPermission()`
+//    reads the same `organisations/{orgId}/rolePermissions/{role}` document
+//    the server reads (`RolePermissionsRepository`) via `get()` — one
+//    stored matrix, two call sites that both defer to it. Owner is the one
+//    exception, matching `can()`'s own short-circuit (RBAC-3: Owner always
+//    holds every permission and is never looked up in the matrix).
+//  * Audit collections (`_auditChain/state` + `auditEvents/{paddedSeq}`,
+//    both the per-site chain and the org-level chain — see
+//    packages/firebase-adapter/src/collections.ts's `ORG_LEVEL_CHAIN_SCOPE_ID`
+//    doc comment) are write:false unconditionally (AUD-4) and read-gated by
+//    `history.view`.
+//  * `users/{uid}` and `users/{uid}/orgs/{orgId}` (the ADR-2 membership
+//    mirror) are readable only by that same uid — nobody, not even an
+//    org-mate, can read another user's profile or org list through this
+//    collection.
+//  * Fail-closed default: anything not explicitly matched above denies both
+//    read and write.
+
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------------
+    // Helpers
+    // ---------------------------------------------------------------------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function memberPath(orgId) {
+      return /databases/$(database)/documents/organisations/$(orgId)/members/$(request.auth.uid);
+    }
+
+    // ADR-2: `organisations/{orgId}/members/{uid}` is the source of truth
+    // for "is this uid a member of this org, and what's their role" — a
+    // direct `get()` on a known path, not a collection-group query, per
+    // ADR-2's explicit rejection of that alternative for rules.
+    function isOrgMember(orgId) {
+      return isSignedIn() && exists(memberPath(orgId));
+    }
+
+    function memberRole(orgId) {
+      return get(memberPath(orgId)).data.role;
+    }
+
+    function rolePermissionsPath(orgId, role) {
+      return /databases/$(database)/documents/organisations/$(orgId)/rolePermissions/$(role);
+    }
+
+    // Mirrors `packages/core/src/policy/permissions.ts`'s `can()`: Owner
+    // always holds every key (RBAC-3, never looked up in the stored
+    // matrix); every other role's permissions come from the exact same
+    // `rolePermissions/{role}` document the server reads, so there is one
+    // source of truth for "who can do X", not a rules-language copy of
+    // RBAC-4's default matrix that could silently drift from `can()`.
+    //
+    // Deliberately does NOT fall back to a hardcoded default matrix when
+    // the `rolePermissions` doc is missing (unlike `can()`'s in-app
+    // fallback to `DEFAULT_ROLE_PERMISSIONS`) — `createOrganisation.ts`
+    // always seeds all three docs transactionally at org creation, so a
+    // missing doc here means something is wrong, and rules fail closed
+    // rather than re-encoding the default matrix a second time.
+    //
+    // NOTE: this rule module deliberately does not implement BIL-1's
+    // trial/billing read-only collapse — `can()`'s billing check gates
+    // *mutations*, and every mutation path here is already `write: if
+    // false` unconditionally (all writes are server-only). There is no
+    // read-only-vs-full-access distinction to make at the rules layer in
+    // M1 because rules never grant write access in the first place.
+    function hasPermission(orgId, key) {
+      return isOrgMember(orgId) && (
+        memberRole(orgId) == 'owner' ||
+        (
+          exists(rolePermissionsPath(orgId, memberRole(orgId))) &&
+          key in get(rolePermissionsPath(orgId, memberRole(orgId))).data.permissions
+        )
+      );
+    }
+
+    // ---------------------------------------------------------------------
+    // organisations/{orgId}
+    // ---------------------------------------------------------------------
+
+    match /organisations/{orgId} {
+      // Any member can read the org's own name/billing-contact doc (needed
+      // to render the app shell) — nothing sensitive lives here beyond
+      // what every member already implicitly knows by being a member.
+      allow read: if isOrgMember(orgId);
+      allow write: if false; // server-only: createOrganisation.ts (Admin SDK, transactional)
+
+      match /sites/{siteId} {
+        // `dashboard.view` is every role's baseline permission (RBAC-4) —
+        // gating on it here (rather than plain `isOrgMember`) keeps site
+        // reads consistent with the permission-key model even though, in
+        // practice, every M1 role already holds this key.
+        allow read: if hasPermission(orgId, 'dashboard.view');
+        allow write: if false; // server-only: createSite/updateSite/retireSite.ts
+
+        match /_auditChain/{stateId} {
+          allow read: if hasPermission(orgId, 'history.view');
+          allow write: if false; // ADR-3: only the audited-transaction helper writes this
+        }
+
+        match /auditEvents/{eventId} {
+          allow read: if hasPermission(orgId, 'history.view');
+          allow write: if false; // AUD-4: clients can never write audit events, any role
+        }
+      }
+
+      // Org-level audit chain (auth.login, membership/invite/permission
+      // events — see collections.ts's `ORG_LEVEL_CHAIN_SCOPE_ID`). Same
+      // shape and same rules as the per-site chain above.
+      match /_auditChain/{stateId} {
+        allow read: if hasPermission(orgId, 'history.view');
+        allow write: if false;
+      }
+
+      match /auditEvents/{eventId} {
+        allow read: if hasPermission(orgId, 'history.view');
+        allow write: if false;
+      }
+
+      match /members/{userId} {
+        // A member can always read their own membership doc (the app
+        // shell needs it to know the current user's own role); reading the
+        // *rest* of the team needs `team.view`, which staff/auditor lack
+        // by default (RBAC-4) — so a Staff member can confirm their own
+        // role but not enumerate the whole team via a direct client read.
+        allow read: if isOrgMember(orgId) && (request.auth.uid == userId || hasPermission(orgId, 'team.view'));
+        allow write: if false; // server-only: createOrganisation/inviteMember/acceptInvite/changeRole.ts
+      }
+
+      match /invites/{inviteId} {
+        // Contains an opaque acceptance token (`invite.token`). Acceptance
+        // happens through `acceptInvite.ts`, a server action that receives
+        // the token from the URL, never through a client Firestore read —
+        // so there is no legitimate client read case, and every read is
+        // denied rather than trying to redact the token field-by-field.
+        allow read: if false;
+        allow write: if false; // server-only: inviteMember/acceptInvite.ts
+      }
+
+      match /rolePermissions/{role} {
+        // Only relevant to whoever can change it (RBAC-3: `permissions.manage`
+        // is Owner-only in the default matrix and cannot be granted away
+        // from Owner in a way that removes Owner's own access to it).
+        allow read: if hasPermission(orgId, 'permissions.manage');
+        allow write: if false; // server-only: seeded by createOrganisation.ts; mutated by updateRolePermissions (M2)
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // users/{uid} — profile + users/{uid}/orgs/{orgId} membership mirror
+    // ---------------------------------------------------------------------
+
+    match /users/{userId} {
+      // Owner-only: nobody, including an org-mate, reads another user's
+      // profile document through this collection.
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow write: if false; // server-only: /api/auth/session/route.ts
+
+      match /orgs/{orgId} {
+        allow read: if isSignedIn() && request.auth.uid == userId;
+        allow write: if false; // server-only: written alongside members/{uid} (ADR-2)
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // Fail closed: anything not explicitly matched above is denied, both
+    // read and write. New collections (checks/instances/entries in M2,
+    // etc.) must add an explicit match block here before any client code
+    // can read them — never inherit access by omission.
+    // ---------------------------------------------------------------------
+
     match /{document=**} {
       allow read, write: if false;
     }
