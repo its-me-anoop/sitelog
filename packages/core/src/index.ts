@@ -9,6 +9,7 @@ export * from './policy/permissions.js';
 // Domain
 export * from './domain/organisation.js';
 export * from './domain/site.js';
+export * from './domain/site-billing.js';
 export * from './domain/membership.js';
 export * from './domain/role-permissions.js';
 export * from './domain/invite.js';
@@ -27,6 +28,7 @@ export * from './ports/id-generator.js';
 export * from './ports/notification-dispatcher.js';
 export * from './ports/repositories/organisation-repository.js';
 export * from './ports/repositories/site-repository.js';
+export * from './ports/repositories/site-billing-repository.js';
 export * from './ports/repositories/membership-repository.js';
 export * from './ports/repositories/role-permissions-repository.js';
 export * from './ports/repositories/invite-repository.js';

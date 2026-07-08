@@ -7,6 +7,7 @@ import {
   getAdminFirestore,
   FirestoreOrganisationRepository,
   FirestoreSiteRepository,
+  FirestoreSiteBillingRepository,
   FirestoreMembershipRepository,
   FirestoreRolePermissionsRepository,
   FirestoreInviteRepository,
@@ -32,6 +33,7 @@ let cached:
       ids: UuidIdGenerator;
       organisations: FirestoreOrganisationRepository;
       sites: FirestoreSiteRepository;
+      siteBilling: FirestoreSiteBillingRepository;
       memberships: FirestoreMembershipRepository;
       rolePermissions: FirestoreRolePermissionsRepository;
       invites: FirestoreInviteRepository;
@@ -53,6 +55,7 @@ export function getCompositionRoot() {
     ids: new UuidIdGenerator(),
     organisations: new FirestoreOrganisationRepository(db),
     sites: new FirestoreSiteRepository(db),
+    siteBilling: new FirestoreSiteBillingRepository(db),
     memberships: new FirestoreMembershipRepository(db),
     rolePermissions: new FirestoreRolePermissionsRepository(db),
     invites: new FirestoreInviteRepository(db),

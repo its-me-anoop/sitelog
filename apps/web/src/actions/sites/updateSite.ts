@@ -39,7 +39,7 @@ export async function updateSite(input: UpdateSiteInput): Promise<ActionResult<{
   }
   const workingDays = parsed.data.workingDays;
 
-  const authResult = await authorize(parsed.data.orgId, "sites.manage");
+  const authResult = await authorize(parsed.data.orgId, "sites.manage", { siteId: parsed.data.siteId });
   if (!authResult.allowed) {
     return mapAuthFailure(authResult.reason);
   }

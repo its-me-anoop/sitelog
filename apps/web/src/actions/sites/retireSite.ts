@@ -18,7 +18,7 @@ export async function retireSite(input: z.infer<typeof inputSchema>): Promise<Ac
     return actionError("invalid-input", "Invalid request.");
   }
 
-  const authResult = await authorize(parsed.data.orgId, "sites.manage");
+  const authResult = await authorize(parsed.data.orgId, "sites.manage", { siteId: parsed.data.siteId });
   if (!authResult.allowed) {
     return mapAuthFailure(authResult.reason);
   }

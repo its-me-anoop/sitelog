@@ -55,6 +55,7 @@ export async function createOrganisation(input: CreateOrganisationInput): Promis
       billingContactUserId: actor.uid,
       createdAt: now,
       createdBy: actor.uid,
+      stripeCustomerId: null,
     });
 
     tx.set(memberDoc(db, orgId, actor.uid), {

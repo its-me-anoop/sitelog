@@ -17,9 +17,15 @@ const NAV_ITEMS = [
   { href: "team", label: "Team" },
 ];
 
+/** BIL-2: Owner-only, matching the server-side gate in
+ * `app/org/[orgId]/billing/page.tsx` — hiding the link for non-Owners is
+ * courtesy only (RBAC-9), the page itself still 403s a direct visit. */
+const OWNER_NAV_ITEMS = [{ href: "billing", label: "Billing" }];
+
 export function AppNav({ orgId, orgName, role, email }: { orgId: string; orgName: string; role: Role; email: string | null }) {
   const pathname = usePathname();
   const router = useRouter();
+  const navItems = role === "owner" ? [...NAV_ITEMS, ...OWNER_NAV_ITEMS] : NAV_ITEMS;
 
   async function handleLogout() {
     await fetch("/api/auth/session", { method: "DELETE" });
@@ -34,7 +40,7 @@ export function AppNav({ orgId, orgName, role, email }: { orgId: string; orgName
           SiteLog
         </Link>
         <nav className="flex items-center gap-1" aria-label="Organisation">
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const href = `/org/${orgId}/${item.href}`;
             const active = pathname?.startsWith(href);
             return (

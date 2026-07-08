@@ -1,6 +1,7 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import type {
   Site,
+  SiteBilling,
   Organisation,
   Membership,
   Invite,
@@ -12,20 +13,35 @@ import type {
  * than a generic `withConverter` abstraction, since each aggregate's
  * Timestamp <-> Date fields differ (SRP: one converter per aggregate). */
 
+export type FirestoreSiteBilling = Omit<SiteBilling, 'trialEndsAt' | 'currentPeriodEnd'> & {
+  trialEndsAt: Timestamp;
+  currentPeriodEnd: Timestamp | null;
+};
+
+export function siteBillingToFirestore(billing: SiteBilling): FirestoreSiteBilling {
+  return {
+    ...billing,
+    trialEndsAt: Timestamp.fromDate(billing.trialEndsAt),
+    currentPeriodEnd: billing.currentPeriodEnd ? Timestamp.fromDate(billing.currentPeriodEnd) : null,
+  };
+}
+
+export function siteBillingFromFirestore(data: FirestoreSiteBilling): SiteBilling {
+  return {
+    ...data,
+    trialEndsAt: data.trialEndsAt.toDate(),
+    currentPeriodEnd: data.currentPeriodEnd ? data.currentPeriodEnd.toDate() : null,
+  };
+}
+
 export type FirestoreSite = Omit<Site, 'createdAt' | 'retiredAt'> & {
   createdAt: Timestamp;
   retiredAt: Timestamp | null;
   status: 'active' | 'retired';
-  billing: {
-    stripeCustomerId: string | null;
-    stripeSubscriptionId: string | null;
-    status: 'trialing' | 'active' | 'trial_expired' | 'past_due' | 'canceled';
-    trialEndsAt: Timestamp;
-    currentPeriodEnd: Timestamp | null;
-  };
+  billing: FirestoreSiteBilling;
 };
 
-export function siteToFirestore(site: Site, billing: FirestoreSite['billing']): FirestoreSite {
+export function siteToFirestore(site: Site, billing: FirestoreSiteBilling): FirestoreSite {
   return {
     ...site,
     createdAt: Timestamp.fromDate(site.createdAt),

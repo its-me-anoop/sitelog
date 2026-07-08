@@ -12,6 +12,7 @@ export type ActionErrorCode =
   | "not-found"
   | "invalid-input"
   | "owner-role-immutable"
+  | "stripe-not-configured"
   | "unexpected";
 
 export type ActionResult<T> = { ok: true; data: T } | { ok: false; error: { code: ActionErrorCode; message: string } };
