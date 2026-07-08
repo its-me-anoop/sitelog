@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Builds
+.next/
+out/
+dist/
+.turbo/
+
+# Env & secrets — never commit
+.env*
+!.env.example
+firebase-adminsdk*.json
+*-firebase-adminsdk-*.json
+serviceAccount*.json
+
+# Vercel
+.vercel/
+
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+pglite-debug.log
+
+# Testing
+coverage/
+playwright-report/
+test-results/
+
+# OS / editor
+.DS_Store
+*.log
