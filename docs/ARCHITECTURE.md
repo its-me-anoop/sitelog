@@ -1,8 +1,15 @@
 # SiteLog — Architecture (Milestone 1)
 
-Status: draft for build. Scope: M1 only — landing, signup (password + magic link),
-organisation creation, site CRUD, Stripe subscription-per-site with trial, RBAC
+Status: implemented, this document reviewed against the code it describes.
+Scope: M1 only — landing, signup (password + magic link), organisation
+creation, site CRUD, Stripe subscription-per-site with trial, RBAC
 scaffolding, append-only hash-chained audit log scaffold.
+
+A handful of design decisions were made or revised during implementation
+that this document did not originally anticipate. They're called out inline
+where the section they affect is otherwise still accurate, and collected in
+full in **§12 Implementation notes (M1 as built)** where the change is
+broader than a one-line fix.
 
 Explicitly **not** designed here (interfaces are shaped so they slot in later,
 nothing more): checks, RRULE schedules, instance state machine, reading
@@ -71,7 +78,8 @@ sitelog/
 │       │   ├── authorize.ts          # loads actor + calls core policy module
 │       │   └── firebase-client.ts    # browser Firebase SDK (auth only)
 │       ├── components/
-│       ├── middleware.ts             # auth gate + session refresh
+│       ├── proxy.ts                  # coarse auth gate (Next 16 renamed
+│       │                             # middleware.ts → proxy.ts; see §5)
 │       ├── e2e/                      # Playwright, configured, empty for M1
 │       │   └── playwright.config.ts
 │       ├── next.config.ts
@@ -86,9 +94,7 @@ sitelog/
 │   │   │   │   ├── membership.ts
 │   │   │   │   ├── role-permissions.ts
 │   │   │   │   ├── audit-event.ts
-│   │   │   │   ├── bank-holidays/
-│   │   │   │   │   ├── england-and-wales.data.ts
-│   │   │   │   │   └── bank-holiday-calendar.ts
+│   │   │   │   ├── site-billing.ts   # M1 addition, see §9
 │   │   │   │   └── stubs/            # M2+ interfaces, shape-only
 │   │   │   │       ├── recurrence-rule.ts
 │   │   │   │       ├── instance-state-machine.ts
@@ -107,6 +113,7 @@ sitelog/
 │   │   │   │   └── repositories/
 │   │   │   │       ├── organisation-repository.ts
 │   │   │   │       ├── site-repository.ts
+│   │   │   │       ├── site-billing-repository.ts   # M1 addition, see §9
 │   │   │   │       ├── membership-repository.ts
 │   │   │   │       ├── role-permissions-repository.ts
 │   │   │   │       ├── invite-repository.ts
@@ -133,18 +140,23 @@ sitelog/
 │       ├── package.json
 │       └── vitest.config.ts          # contract tests, run against emulator
 │
-├── firebase/
-│   ├── firestore.rules
-│   ├── firestore.indexes.json
-│   ├── storage.rules
-│   ├── firebase.json
-│   └── tests/
-│       └── rules.test.ts             # @firebase/rules-unit-testing, run in CI
+├── firebase.json                     # repo root, not firebase/ — see §12
+├── firestore.rules
+├── firestore.indexes.json
+├── storage.rules
+├── .firebaserc.example                # cp to .firebaserc with a real project ID
 │
 └── docs/
     ├── PRD.md
+    ├── CONTRIBUTING.md
     └── ARCHITECTURE.md
 ```
+
+Firestore rules tests live at `apps/web` (run via `pnpm --filter @sitelog/web
+test:rules` against the emulator, see §10 and `docs/CONTRIBUTING.md`) rather
+than in a standalone `firebase/tests/` directory — there is exactly one
+package that needs the Admin/client SDK types to write them, and putting
+them there avoids a third package whose only job is holding test files.
 
 Turborepo, Nx, and Cloud Functions are deliberately **not** introduced in M1
 (see ADR-5, ADR-6). `pnpm-workspace.yaml` plus TypeScript project references
@@ -253,6 +265,9 @@ organisations/{orgId}/sites/{siteId}/auditEvents/{paddedSeq}   # paddedSeq = seq
   timestamp: Timestamp                # see §6 for how this is derived
   description: string                 # human-readable, NOT part of the hashed content
 
+organisations/{orgId}/_auditChain/state       # M1 addition, not in the original
+organisations/{orgId}/auditEvents/{paddedSeq}   # design — see §12 "Org-level audit chain"
+
 organisations/{orgId}/members/{userId}
   orgId: string
   userId: string
@@ -325,16 +340,29 @@ cookie and calls `getAuth().verifySessionCookie(cookie, checkRevoked=true)`
 to get the trusted `uid` — this is the **only** identity source the server
 trusts; nothing in the write path ever accepts a client-asserted user id.
 
-**12-hour idle expiry (NFR-5).** Firebase session cookies only support a
-fixed absolute `expiresIn`, not a sliding idle timer. M1 approximates idle
-expiry with a rolling reissue in `middleware.ts`: on each authenticated
-request, if the cookie is older than 1 hour (a claim embedded at mint time),
-middleware calls `/api/auth/session` again to mint a fresh 12h cookie from
-the still-valid underlying refresh token; if the user is inactive for 12h
-straight the cookie simply expires and they are redirected to `/login`. This
-is documented as a pragmatic approximation, not literal last-activity
-tracking; if a stricter idle timeout is required later, add a
-`lastActiveAt` field checked server-side per request.
+**12-hour idle expiry (NFR-5), as built.** Firebase session cookies only
+support a fixed absolute `expiresIn`, not a sliding idle timer, so M1
+approximates idle expiry with a rolling reissue — but the reissue is
+**client-driven**, not middleware-driven as originally sketched here.
+`proxy.ts` (Next 16's renamed `middleware.ts`, see §12) only ever sees the
+opaque session cookie and cannot mint a fresh one itself: minting requires a
+fresh Firebase ID token, which only the browser SDK can produce (it holds
+the refresh token). Instead, `SessionReissuer` (`src/components/
+session-reissuer.tsx`), a client component mounted in the authenticated app
+shell, polls every 15 minutes and calls `/api/auth/session` again to mint a
+fresh 12h cookie — but only if the user has interacted (pointer or keyboard
+event, or a tab returning to visibility) within the last **1 hour**. An
+unattended tab past that 1-hour idle cutoff stops refreshing and the cookie
+simply lapses at its 12h mark, redirecting to `/login` on the next request
+(security audit finding H1: a walked-away session on a shared workstation
+must not be able to keep itself alive indefinitely by virtue of a
+background timer alone). `proxy.ts` itself only gates on cookie *presence*
+— an absent cookie redirects to `/login` — and remains a courtesy layer;
+every server action and page still calls `getSession()`/`authorize()` as
+the actual enforcement point. This is still a pragmatic approximation of
+idle tracking, not literal last-activity persisted server-side; if a
+stricter guarantee is required later, add a `lastActiveAt` field checked
+per request instead of relying on the client's polling loop.
 
 **Revocation.** Role changes and any security-sensitive event call
 `getAuth().revokeRefreshTokens(uid)`, which `verifySessionCookie(...,
@@ -542,17 +570,26 @@ matrix — see below). RBAC-2's launch key set:
 export type PermissionKey =
   | "dashboard.view" | "checks.log" | "checks.amend" | "schedules.manage"
   | "history.view" | "packs.export" | "team.view" | "team.manage"
-  | "permissions.manage";
+  | "permissions.manage" | "sites.manage";
 
 export type Role = "owner" | "manager" | "staff" | "auditor";
 
 export const DEFAULT_ROLE_PERMISSIONS: Record<Exclude<Role, "owner">, PermissionKey[]> = {
   manager: ["dashboard.view","checks.log","checks.amend","schedules.manage",
-            "history.view","packs.export","team.view","team.manage"],
+            "history.view","packs.export","team.view","team.manage","sites.manage"],
   staff:   ["dashboard.view","checks.log"],
   auditor: ["dashboard.view","history.view"],
 };
+```
 
+> **M1 addition:** `sites.manage` was not in RBAC-2's original launch set
+> (PRD §5.2). Site create/retire/settings needed a permission key and none
+> of the nine original keys fit, so a tenth key was added — defaulted to
+> Owner + Manager, matching the rest of the site-administration keys. See
+> `docs/plan/milestone-1.md`'s "Orchestrator decisions" and
+> `packages/core/src/policy/permissions.ts`.
+
+```ts
 export function can(
   ctx: { role: Role; matrix: Record<Exclude<Role,"owner">, PermissionKey[]>; billingStatus: BillingStatus },
   key: PermissionKey,
@@ -584,7 +621,7 @@ set to `READ_ONLY_ALLOWED = {"dashboard.view", "history.view"}` regardless
 of role — this is how BIL-1's "trial expiry moves the site to read-only"
 is actually implemented, in one place, rather than as an `if` scattered
 across every mutation. Billing-page access itself is **not** a
-`PermissionKey** at all: `BIL-2` requires Owner-only access, and RBAC-3
+`PermissionKey` at all: `BIL-2` requires Owner-only access, and RBAC-3
 already guarantees Owner permissions can't be reduced, so billing routes
 are gated by `role === "owner"` directly rather than by an editable
 permission (an Owner must never be able to accidentally lock themselves out
@@ -609,12 +646,22 @@ of fixing billing).
   so a card added on day 10 doesn't get charged until day 30 — the
   customer's 30-day promise is honoured exactly once, by Stripe, instead of
   being re-implemented as two separate trial concepts.
-- **Trial expiry → read-only.** Checked lazily: `authorize()` reads
-  `site.billing.status`; if it's still `"trialing"` but `trialEndsAt` has
-  passed and no subscription exists, the effective status used by `can()`
-  is treated as `"trial_expired"` without needing a scheduled job in M1 (a
-  scheduled sweep to *persist* that transition, for reporting/dashboards, is
-  an M2 concern once Cloud Functions exist).
+- **Trial expiry → read-only.** Checked lazily, as designed. As built, this
+  is a dedicated port + pure function rather than an inline `authorize()`
+  read: `SiteBillingRepository` (`packages/core/src/ports/repositories/
+  site-billing-repository.ts`) loads the site's raw `SiteBilling`, and
+  `resolveEffectiveBillingStatus(billing, now)`
+  (`packages/core/src/domain/site-billing.ts`) — a pure core function, unit
+  tested on its own — collapses it to `"trial_expired"` if `trialEndsAt` has
+  passed with no subscription attached, otherwise passes the stored status
+  through unchanged. `authorize()` calls this and feeds the result to
+  `can()` as `billingStatus`, keyed off an optional `siteId` on
+  `AuthorizeOptions` (site-scoped permission checks pass it; org-level ones,
+  e.g. `team.manage`, omit it and resolve to `"active"` — no single site's
+  billing should gate an org-wide action). No scheduled job persists the
+  transition in M1 (a scheduled sweep for reporting/dashboards is an M2
+  concern once Cloud Functions exist) — the effective status is recomputed
+  on every read.
 - **Webhook:** `apps/web/app/api/stripe/webhook/route.ts`, a Next.js Route
   Handler (not a Cloud Function — see ADR-6), verifies the Stripe signature
   and handles `checkout.session.completed`,
@@ -634,7 +681,8 @@ of fixing billing).
 
 | Layer | Tool | What it covers |
 |---|---|---|
-| `@sitelog/core` | Vitest | Canonical JSON, hash chain construction/verification, permission policy (`can()` truth table), bank-holiday calendar, domain factory functions. Pure, no I/O, no mocks needed. |
+| `@sitelog/core` | Vitest | Canonical JSON, hash chain construction/verification, permission policy (`can()` truth table), domain factory functions. Pure, no I/O, no mocks needed. |
+| `apps/web` (`src/lib/bank-holidays.ts`) | Vitest | The England & Wales bank holiday dataset — reference data, not a core concern; see §12. |
 | `@sitelog/firebase-adapter` | Vitest + Firestore emulator | Contract tests: identical spec files run against `core/testing`'s in-memory fakes and against the emulator-backed adapters, asserting both satisfy the same repository interface (LSP, see §3). |
 | `apps/web` server actions | Vitest | Each action tested with `core/testing`'s in-memory repositories and a fixed clock/hash adapter injected via the composition root — permission-denied paths, transactional-rollback-on-failure paths, and the happy path, all without touching Firestore. |
 | `firebase/` rules | `@firebase/rules-unit-testing`, run via `firebase emulators:exec` in CI | Org isolation (a member of org A can never read/write org B's documents), audit collection is server-write-only from the client SDK's perspective, `rolePermissions` lookups match `can()`'s truth table (the shared fixture mentioned in §8). |
@@ -781,3 +829,99 @@ same port without touching any calling code.
 **Alternative rejected.** Node's `crypto` module with a browser-only shim.
 Rejected as unnecessary complexity given Web Crypto's availability on both
 sides.
+
+---
+
+## 12. Implementation notes (M1 as built)
+
+This section records deviations from the design above that came up during
+implementation — either the design didn't anticipate the situation, or a
+constraint (a framework upgrade, a security review finding) forced a
+different answer. Where a fix was a one-line correction it was made inline
+above instead; this section is for changes with enough surface area that an
+inline edit would have buried the reasoning.
+
+**Firebase config files live at the repo root, not under `firebase/`.**
+`firebase.json`, `firestore.rules`, `firestore.indexes.json`,
+`storage.rules` and `.firebaserc.example` are all at the repository root
+(§1's tree is corrected above). The Firebase CLI's default project-root
+discovery expects `firebase.json` at the directory you run it from; nesting
+it under `firebase/` would mean every `firebase` CLI invocation needs `--config
+firebase/firebase.json` or a `cd`, for no benefit — there's exactly one
+Firebase project for the whole monorepo, so there's no case where scoping
+these files to a subdirectory was actually necessary.
+
+**Next 16 renamed `middleware.ts` to `proxy.ts`.** The framework version
+pinned in `apps/web/package.json` (`next@16.2.10`) ships this rename;
+`apps/web/AGENTS.md` flags it explicitly for anyone working in that
+package. The file's job is unchanged from §1/§5's original description (a
+coarse, cookie-presence-only auth gate — never the authoritative check),
+only the filename and the framework's default runtime for it (Node.js, not
+Edge) changed. See the corrected §5 above for the session-reissue mechanism,
+which also changed shape (client-driven, not middleware-driven).
+
+**Webpack is forced over Turbopack, via `next dev --webpack` / `next build
+--webpack`** (`apps/web/package.json` scripts), not left as Next 16's
+default. Reason: `@sitelog/core` and `@sitelog/firebase-adapter` write
+relative imports with an explicit `.js` extension pointing at `.ts` source
+files (the standard TypeScript `moduleResolution: "bundler"` convention —
+see each package's `tsconfig.json`). Turbopack's dev-time transpilation of
+workspace packages didn't reliably resolve those `.js`-pointing-at-`.ts`
+specifiers during implementation; webpack does, once given an explicit
+`extensionAlias: { ".js": [".js", ".ts", ".tsx"] }` in `next.config.ts`
+(`experimental.extensionAlias`), which tells the bundler to also try `.ts`/
+`.tsx` when a literal `.js` specifier doesn't resolve. Revisit when
+Turbopack's workspace-package handling of this pattern is confirmed stable;
+until then, `--webpack` is a deliberate, documented choice, not an
+oversight.
+
+**An org-level audit chain was added at `organisations/{orgId}/_auditChain`
+and `organisations/{orgId}/auditEvents`.** §4's original data model only
+defined a per-site chain, but `auth.login` (one of AUD-2's launch event
+types) has no natural site to attach to — a user logs in to an
+organisation-scoped account, not to a specific site, and may hold
+memberships in several organisations at once. Rather than inventing a new
+chain shape, the org-level chain reuses `@sitelog/core`'s
+`appendAuditEvent`/`ChainState`/`AuditEvent` primitives unmodified, with
+`AuditEvent.siteId` populated with the literal string `"org"`
+(`ORG_LEVEL_CHAIN_SCOPE_ID` in `packages/firebase-adapter/src/
+collections.ts`) so the field is never left ambiguous with a real site id.
+`firestore.rules` extends its audit-collection handling (write:false
+unconditionally, read-gated by `history.view`) to this path identically to
+the per-site chain. On login, `/api/auth/session`'s `POST` handler
+(`apps/web/src/app/api/auth/session/route.ts`) writes one `auth.login`
+event per organisation the user is already a member of; a brand-new user
+with no org yet gets none (their first org-creation flow produces its own
+events instead).
+
+**`sites.manage` was added as a tenth permission key**, not present in
+RBAC-2's original nine-key launch set. Site create/retire/settings needed a
+permission key and none of the original nine fit cleanly; see the inline
+note in §8 above and `packages/core/src/policy/permissions.ts`.
+
+**`SiteBillingRepository` + `resolveEffectiveBillingStatus` implement BIL-1's
+read-time trial-expiry check** as a dedicated port and pure function
+(`packages/core/src/ports/repositories/site-billing-repository.ts`,
+`packages/core/src/domain/site-billing.ts`) rather than as an inline read
+inside `authorize()`. See the corrected §9 above for the full wiring,
+including the `siteId`-optional `AuthorizeOptions` parameter that
+distinguishes site-scoped permission checks from org-level ones.
+
+**Session reissue is client-driven and activity-gated**, not a
+`middleware.ts`/`proxy.ts` concern as §5 originally sketched — corrected in
+place above. In summary: `SessionReissuer` (`apps/web/src/components/
+session-reissuer.tsx`), a client component, reissues the session cookie
+every 15 minutes but only while the user has interacted within the last
+hour; idle past that 1-hour cutoff, within the cookie's 12-hour absolute
+lifetime, the reissue stops and the cookie is left to expire (security
+audit finding H1 — an unattended shared-workstation tab must not be able to
+keep a session alive indefinitely on its own).
+
+**The England & Wales bank holiday dataset lives in `apps/web/src/lib/
+bank-holidays.ts`, not in `@sitelog/core`.** `Site`'s core domain type
+(`packages/core/src/domain/site.ts`) only stores a `bankHolidayRegion`
+selector and caller-supplied overrides — the calendar of which dates a
+region actually implies is treated as UI-layer reference data, kept
+deliberately out of core so that a later region addition (Scotland,
+Northern Ireland) or an annual data refresh never touches the pure package.
+§1's tree and §10's testing table are corrected above.
