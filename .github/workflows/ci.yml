@@ -107,4 +107,26 @@ jobs:
       - name: Run rules tests against emulator
         run: >-
           npx --yes firebase-tools@14 emulators:exec --only firestore
+          --project demo-sitelog
           "pnpm --filter @sitelog/web test:rules --if-present"
+
+  dependency-audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # NFR-5: dependency scanning in CI. Gate on high+ so known-moderate
+      # transitive advisories don't block merges; tighten deliberately.
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level=high

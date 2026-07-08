@@ -37,32 +37,53 @@ export async function changeRole(input: ChangeRoleInput): Promise<ActionResult<{
     return mapAuthFailure(authResult.reason);
   }
 
-  const { db, memberships, auditedTransactionDeps } = getCompositionRoot();
-  const target = await memberships.getByUser(parsed.data.orgId, parsed.data.userId);
-  if (!target) {
-    return actionError("not-found", "That member no longer exists.");
-  }
-  if (target.role === "owner") {
-    return actionError("owner-role-immutable", "The Owner's role can't be changed.");
+  const { db, auditedTransactionDeps } = getCompositionRoot();
+
+  // Signals an in-transaction re-check failed. The target member is read via
+  // `tx.get` INSIDE the transaction so (a) a concurrent membership mutation
+  // triggers Firestore's optimistic-concurrency retry instead of being
+  // silently overwritten last-write-wins, and (b) a transaction retry (e.g.
+  // contention on the shared audit chain-state doc) re-reads fresh data
+  // rather than reusing a stale pre-transaction snapshot.
+  class ChangeRoleAbortedError extends Error {
+    constructor(public readonly code: "not-found" | "owner-role-immutable") {
+      super(code);
+    }
   }
 
-  await runOrgAuditedTransaction(auditedTransactionDeps, parsed.data.orgId, async (tx) => {
-    tx.set(
-      memberDoc(db, parsed.data.orgId, parsed.data.userId),
-      { ...target, role: parsed.data.newRole, createdAt: target.createdAt },
-    );
-    tx.set(userOrgDoc(db, parsed.data.userId, parsed.data.orgId), { role: parsed.data.newRole }, { merge: true });
+  try {
+    await runOrgAuditedTransaction(auditedTransactionDeps, parsed.data.orgId, async (tx) => {
+      const targetRef = memberDoc(db, parsed.data.orgId, parsed.data.userId);
+      const targetSnap = await tx.get(targetRef);
+      if (!targetSnap.exists) {
+        throw new ChangeRoleAbortedError("not-found");
+      }
+      const target = targetSnap.data() as { role: string; email: string; createdAt: unknown };
+      if (target.role === "owner") {
+        throw new ChangeRoleAbortedError("owner-role-immutable");
+      }
 
-    return {
-      result: undefined,
-      event: {
-        type: "permission.changed",
-        actor: { kind: "user", id: authResult.actor.uid, name: authResult.actor.email ?? authResult.actor.uid },
-        payload: { userId: parsed.data.userId, previousRole: target.role, newRole: parsed.data.newRole },
-        description: `${target.email}'s role changed from ${target.role} to ${parsed.data.newRole}`,
-      },
-    };
-  });
+      tx.set(targetRef, { ...target, role: parsed.data.newRole });
+      tx.set(userOrgDoc(db, parsed.data.userId, parsed.data.orgId), { role: parsed.data.newRole }, { merge: true });
+
+      return {
+        result: undefined,
+        event: {
+          type: "permission.changed",
+          actor: { kind: "user", id: authResult.actor.uid, name: authResult.actor.email ?? authResult.actor.uid },
+          payload: { userId: parsed.data.userId, previousRole: target.role, newRole: parsed.data.newRole },
+          description: `${target.email}'s role changed from ${target.role} to ${parsed.data.newRole}`,
+        },
+      };
+    });
+  } catch (error) {
+    if (error instanceof ChangeRoleAbortedError) {
+      return error.code === "not-found"
+        ? actionError("not-found", "That member no longer exists.")
+        : actionError("owner-role-immutable", "The Owner's role can't be changed.");
+    }
+    throw error;
+  }
 
   await revokeSessions(parsed.data.userId).catch(() => undefined);
 

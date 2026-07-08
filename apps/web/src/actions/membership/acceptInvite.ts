@@ -54,29 +54,62 @@ export async function acceptInvite(input: z.infer<typeof inputSchema>): Promise<
   const orgName = orgSnap.exists ? ((orgSnap.data() as { name: string }).name ?? "") : "";
   const now = new Date();
 
-  await runOrgAuditedTransaction(auditedTransactionDeps, invite.orgId, async (tx) => {
-    tx.set(memberDoc(db, invite.orgId, actor.uid), {
+  // Signals an in-transaction re-check found the invite already used (or the
+  // membership already created) — e.g. a double-click or a second tab racing
+  // this one. Only `tx.get` reads participate in Firestore's optimistic
+  // concurrency, so the pre-transaction checks above are a fast path, not
+  // the guarantee: without this, two concurrent accepts would each commit a
+  // member write and a duplicate `user.role_changed` audit event (AUD-1).
+  class InviteAlreadySettledError extends Error {}
+
+  try {
+    await runOrgAuditedTransaction(auditedTransactionDeps, invite.orgId, async (tx) => {
+      // All reads must precede writes in a Firestore transaction.
+      const [freshInviteSnap, freshMemberSnap] = await Promise.all([
+        tx.get(inviteDoc(db, invite.orgId, invite.id)),
+        tx.get(memberDoc(db, invite.orgId, actor.uid)),
+      ]);
+      const freshStatus = freshInviteSnap.exists
+        ? (freshInviteSnap.data() as { status?: string }).status
+        : undefined;
+      if (freshStatus !== "pending" || freshMemberSnap.exists) {
+        throw new InviteAlreadySettledError();
+      }
+
+      tx.set(memberDoc(db, invite.orgId, actor.uid), {
       orgId: invite.orgId,
       userId: actor.uid,
       email: actor.email ?? invite.email,
       role: invite.role,
       status: "active",
       createdAt: now,
-      invitedBy: invite.createdBy,
-    });
-    tx.set(userOrgDoc(db, actor.uid, invite.orgId), { role: invite.role, orgName, siteCount: 0 });
-    tx.set(inviteDoc(db, invite.orgId, invite.id), { ...invite, status: "accepted" });
+        invitedBy: invite.createdBy,
+      });
+      tx.set(userOrgDoc(db, actor.uid, invite.orgId), { role: invite.role, orgName, siteCount: 0 });
+      tx.set(inviteDoc(db, invite.orgId, invite.id), { ...invite, status: "accepted" });
 
-    return {
-      result: undefined,
-      event: {
-        type: "user.role_changed",
-        actor: { kind: "user", id: actor.uid, name: actor.email ?? actor.uid },
-        payload: { userId: actor.uid, newRole: invite.role, viaInviteId: invite.id },
-        description: `${actor.email} accepted an invite as ${invite.role}`,
-      },
-    };
-  });
+      return {
+        result: undefined,
+        event: {
+          type: "user.role_changed",
+          actor: { kind: "user", id: actor.uid, name: actor.email ?? actor.uid },
+          payload: { userId: actor.uid, newRole: invite.role, viaInviteId: invite.id },
+          description: `${actor.email} accepted an invite as ${invite.role}`,
+        },
+      };
+    });
+  } catch (error) {
+    if (error instanceof InviteAlreadySettledError) {
+      // The race loser: if this user got the membership, treat as success;
+      // otherwise the invite was consumed/revoked elsewhere.
+      const nowMember = await memberships.getByUser(invite.orgId, actor.uid);
+      if (nowMember) {
+        return actionOk({ orgId: invite.orgId });
+      }
+      return actionError("invalid-input", "That invite has already been used or revoked.");
+    }
+    throw error;
+  }
 
   revalidatePath(`/org/${invite.orgId}/team`);
   return actionOk({ orgId: invite.orgId });

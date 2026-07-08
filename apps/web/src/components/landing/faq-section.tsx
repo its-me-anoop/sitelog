@@ -1,3 +1,5 @@
+import { formattedPricePerSite } from "@/lib/pricing";
+
 type FaqItem = {
   question: string;
   answer: string;
@@ -27,7 +29,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: "How does pricing work across multiple sites?",
     answer:
-      "£39 per active site per month (or an annual rate), billed through the Owner's billing page. A three-site organisation pays for three sites. There's no per-user charge — invite as many staff as you need.",
+      `${formattedPricePerSite} per active site per month (or an annual rate), billed through the Owner's billing page. A three-site organisation pays for three sites. There's no per-user charge — invite as many staff as you need.`,
   },
   {
     question: "What if six people share one computer at reception?",
