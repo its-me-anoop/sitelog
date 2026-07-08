@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { FirebaseAdminNotConfiguredError, getAdminApp, isFirebaseAdminConfigured } from '../src/admin-app.js';
+import {
+  FirebaseAdminNotConfiguredError,
+  getAdminApp,
+  isFirebaseAdminConfigured,
+} from '../src/admin-app.js';
 
 const ENV_KEYS = [
   'FIREBASE_SERVICE_ACCOUNT',

@@ -1,21 +1,40 @@
-"use client";
+'use client';
 
-import { useState, useTransition } from "react";
-import Link from "next/link";
-import type { Site } from "@sitelog/core";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { retireSite } from "@/actions/sites/retireSite";
+import { useState, useTransition } from 'react';
+import Link from 'next/link';
+import type { Site } from '@sitelog/core';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { retireSite } from '@/actions/sites/retireSite';
 
-export function SitesTable({ orgId, sites, canManage }: { orgId: string; sites: Site[]; canManage: boolean }) {
+export function SitesTable({
+  orgId,
+  sites,
+  canManage,
+}: {
+  orgId: string;
+  sites: Site[];
+  canManage: boolean;
+}) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [retiringId, setRetiringId] = useState<string | null>(null);
 
   function handleRetire(siteId: string, name: string) {
-    if (!window.confirm(`Retire "${name}"? It will be hidden from the sites list by default and become read-only.`)) {
+    if (
+      !window.confirm(
+        `Retire "${name}"? It will be hidden from the sites list by default and become read-only.`,
+      )
+    ) {
       return;
     }
     setError(null);
@@ -51,7 +70,10 @@ export function SitesTable({ orgId, sites, canManage }: { orgId: string; sites: 
               <TableRow key={site.id}>
                 <TableCell className="font-medium text-text-primary">
                   {canManage ? (
-                    <Link href={`/org/${orgId}/sites/${site.id}/edit`} className="underline-offset-4 hover:underline">
+                    <Link
+                      href={`/org/${orgId}/sites/${site.id}/edit`}
+                      className="underline-offset-4 hover:underline"
+                    >
                       {site.name}
                     </Link>
                   ) : (
@@ -62,12 +84,18 @@ export function SitesTable({ orgId, sites, canManage }: { orgId: string; sites: 
                   {site.address.city}, {site.address.postcode}
                 </TableCell>
                 <TableCell>
-                  <Badge variant={site.retired ? "outline" : "secondary"}>{site.retired ? "Retired" : "Active"}</Badge>
+                  <Badge variant={site.retired ? 'outline' : 'secondary'}>
+                    {site.retired ? 'Retired' : 'Active'}
+                  </Badge>
                 </TableCell>
                 {canManage ? (
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
-                      <Button variant="ghost" size="sm" render={<Link href={`/org/${orgId}/sites/${site.id}/edit`}>Edit</Link>} />
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        render={<Link href={`/org/${orgId}/sites/${site.id}/edit`}>Edit</Link>}
+                      />
                       {!site.retired ? (
                         <Button
                           variant="ghost"
@@ -75,7 +103,7 @@ export function SitesTable({ orgId, sites, canManage }: { orgId: string; sites: 
                           disabled={pending && retiringId === site.id}
                           onClick={() => handleRetire(site.id, site.name)}
                         >
-                          {pending && retiringId === site.id ? "Retiring…" : "Retire"}
+                          {pending && retiringId === site.id ? 'Retiring…' : 'Retire'}
                         </Button>
                       ) : null}
                     </div>

@@ -22,23 +22,23 @@ export interface BankHoliday {
 
 export const ENGLAND_AND_WALES_BANK_HOLIDAYS: readonly BankHoliday[] = [
   // 2026
-  { date: "2026-01-01", title: "New Year's Day" },
-  { date: "2026-04-03", title: "Good Friday" },
-  { date: "2026-04-06", title: "Easter Monday" },
-  { date: "2026-05-04", title: "Early May bank holiday" },
-  { date: "2026-05-25", title: "Spring bank holiday" },
-  { date: "2026-08-31", title: "Summer bank holiday" },
-  { date: "2026-12-25", title: "Christmas Day" },
-  { date: "2026-12-28", title: "Boxing Day (substitute day)" },
+  { date: '2026-01-01', title: "New Year's Day" },
+  { date: '2026-04-03', title: 'Good Friday' },
+  { date: '2026-04-06', title: 'Easter Monday' },
+  { date: '2026-05-04', title: 'Early May bank holiday' },
+  { date: '2026-05-25', title: 'Spring bank holiday' },
+  { date: '2026-08-31', title: 'Summer bank holiday' },
+  { date: '2026-12-25', title: 'Christmas Day' },
+  { date: '2026-12-28', title: 'Boxing Day (substitute day)' },
   // 2027
-  { date: "2027-01-01", title: "New Year's Day" },
-  { date: "2027-03-26", title: "Good Friday" },
-  { date: "2027-03-29", title: "Easter Monday" },
-  { date: "2027-05-03", title: "Early May bank holiday" },
-  { date: "2027-05-31", title: "Spring bank holiday" },
-  { date: "2027-08-30", title: "Summer bank holiday" },
-  { date: "2027-12-27", title: "Christmas Day (substitute day)" },
-  { date: "2027-12-28", title: "Boxing Day (substitute day)" },
+  { date: '2027-01-01', title: "New Year's Day" },
+  { date: '2027-03-26', title: 'Good Friday' },
+  { date: '2027-03-29', title: 'Easter Monday' },
+  { date: '2027-05-03', title: 'Early May bank holiday' },
+  { date: '2027-05-31', title: 'Spring bank holiday' },
+  { date: '2027-08-30', title: 'Summer bank holiday' },
+  { date: '2027-12-27', title: 'Christmas Day (substitute day)' },
+  { date: '2027-12-28', title: 'Boxing Day (substitute day)' },
 ] as const;
 
 export function bankHolidaysForYear(year: number): BankHoliday[] {

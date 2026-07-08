@@ -1,38 +1,38 @@
-"use client";
+'use client';
 
-import { useMemo, useState } from "react";
-import { DEFAULT_TIMEZONE, DEFAULT_WORKING_DAYS, type Weekday } from "@sitelog/core";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import type { ActionResult } from "@/lib/action-result";
+import { useMemo, useState } from 'react';
+import { DEFAULT_TIMEZONE, DEFAULT_WORKING_DAYS, type Weekday } from '@sitelog/core';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import type { ActionResult } from '@/lib/action-result';
 
 export interface SiteFormValues {
   name: string;
   address: { line1: string; line2: string; city: string; postcode: string; country: string };
   timezone: string;
   workingDays: Weekday[];
-  bankHolidayRegion: "england-and-wales" | "none";
+  bankHolidayRegion: 'england-and-wales' | 'none';
 }
 
 const WEEKDAYS: { value: Weekday; label: string }[] = [
-  { value: 1, label: "Mon" },
-  { value: 2, label: "Tue" },
-  { value: 3, label: "Wed" },
-  { value: 4, label: "Thu" },
-  { value: 5, label: "Fri" },
-  { value: 6, label: "Sat" },
-  { value: 7, label: "Sun" },
+  { value: 1, label: 'Mon' },
+  { value: 2, label: 'Tue' },
+  { value: 3, label: 'Wed' },
+  { value: 4, label: 'Thu' },
+  { value: 5, label: 'Fri' },
+  { value: 6, label: 'Sat' },
+  { value: 7, label: 'Sun' },
 ];
 
 export const DEFAULT_SITE_FORM_VALUES: SiteFormValues = {
-  name: "",
-  address: { line1: "", line2: "", city: "", postcode: "", country: "United Kingdom" },
+  name: '',
+  address: { line1: '', line2: '', city: '', postcode: '', country: 'United Kingdom' },
   timezone: DEFAULT_TIMEZONE,
   workingDays: DEFAULT_WORKING_DAYS,
-  bankHolidayRegion: "england-and-wales",
+  bankHolidayRegion: 'england-and-wales',
 };
 
 export function SiteForm({
@@ -50,7 +50,7 @@ export function SiteForm({
 
   const timezones = useMemo(() => {
     try {
-      return Intl.supportedValuesOf("timeZone");
+      return Intl.supportedValuesOf('timeZone');
     } catch {
       return [DEFAULT_TIMEZONE];
     }
@@ -59,7 +59,9 @@ export function SiteForm({
   function toggleDay(day: Weekday) {
     setValues((prev) => ({
       ...prev,
-      workingDays: prev.workingDays.includes(day) ? prev.workingDays.filter((d) => d !== day) : [...prev.workingDays, day].sort(),
+      workingDays: prev.workingDays.includes(day)
+        ? prev.workingDays.filter((d) => d !== day)
+        : [...prev.workingDays, day].sort(),
     }));
   }
 
@@ -67,7 +69,7 @@ export function SiteForm({
     event.preventDefault();
     setError(null);
     if (values.workingDays.length === 0) {
-      setError("Select at least one working day.");
+      setError('Select at least one working day.');
       return;
     }
     setSubmitting(true);
@@ -107,7 +109,9 @@ export function SiteForm({
             id="site-address-line1"
             required
             value={values.address.line1}
-            onChange={(e) => setValues((v) => ({ ...v, address: { ...v.address, line1: e.target.value } }))}
+            onChange={(e) =>
+              setValues((v) => ({ ...v, address: { ...v.address, line1: e.target.value } }))
+            }
           />
         </div>
         <div className="flex flex-col gap-1.5 sm:col-span-2">
@@ -115,7 +119,9 @@ export function SiteForm({
           <Input
             id="site-address-line2"
             value={values.address.line2}
-            onChange={(e) => setValues((v) => ({ ...v, address: { ...v.address, line2: e.target.value } }))}
+            onChange={(e) =>
+              setValues((v) => ({ ...v, address: { ...v.address, line2: e.target.value } }))
+            }
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -124,7 +130,9 @@ export function SiteForm({
             id="site-address-city"
             required
             value={values.address.city}
-            onChange={(e) => setValues((v) => ({ ...v, address: { ...v.address, city: e.target.value } }))}
+            onChange={(e) =>
+              setValues((v) => ({ ...v, address: { ...v.address, city: e.target.value } }))
+            }
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -133,7 +141,9 @@ export function SiteForm({
             id="site-address-postcode"
             required
             value={values.address.postcode}
-            onChange={(e) => setValues((v) => ({ ...v, address: { ...v.address, postcode: e.target.value } }))}
+            onChange={(e) =>
+              setValues((v) => ({ ...v, address: { ...v.address, postcode: e.target.value } }))
+            }
           />
         </div>
         <div className="flex flex-col gap-1.5 sm:col-span-2">
@@ -142,7 +152,9 @@ export function SiteForm({
             id="site-address-country"
             required
             value={values.address.country}
-            onChange={(e) => setValues((v) => ({ ...v, address: { ...v.address, country: e.target.value } }))}
+            onChange={(e) =>
+              setValues((v) => ({ ...v, address: { ...v.address, country: e.target.value } }))
+            }
           />
         </div>
       </fieldset>
@@ -168,7 +180,10 @@ export function SiteForm({
         <div className="flex flex-wrap gap-3">
           {WEEKDAYS.map(({ value, label }) => (
             <label key={value} className="flex items-center gap-1.5 text-sm text-text-secondary">
-              <Checkbox checked={values.workingDays.includes(value)} onCheckedChange={() => toggleDay(value)} />
+              <Checkbox
+                checked={values.workingDays.includes(value)}
+                onCheckedChange={() => toggleDay(value)}
+              />
               {label}
             </label>
           ))}
@@ -180,7 +195,12 @@ export function SiteForm({
         <select
           id="site-bank-holidays"
           value={values.bankHolidayRegion}
-          onChange={(e) => setValues((v) => ({ ...v, bankHolidayRegion: e.target.value as SiteFormValues["bankHolidayRegion"] }))}
+          onChange={(e) =>
+            setValues((v) => ({
+              ...v,
+              bankHolidayRegion: e.target.value as SiteFormValues['bankHolidayRegion'],
+            }))
+          }
           className="h-8 w-full max-w-xs rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <option value="england-and-wales">England &amp; Wales</option>
@@ -189,7 +209,7 @@ export function SiteForm({
       </div>
 
       <Button type="submit" disabled={submitting} className="self-start">
-        {submitting ? "Saving…" : submitLabel}
+        {submitting ? 'Saving…' : submitLabel}
       </Button>
     </form>
   );

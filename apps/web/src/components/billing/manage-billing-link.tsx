@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { openBillingPortal } from "@/actions/billing/openBillingPortal";
+import { useState, useTransition } from 'react';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { openBillingPortal } from '@/actions/billing/openBillingPortal';
 
 /** BIL-2: "Manage billing" — a server-generated Stripe customer portal
  * session, Owner-only (enforced in the action, not just by this button
@@ -27,7 +27,7 @@ export function ManageBillingLink({ orgId }: { orgId: string }) {
   return (
     <div className="flex flex-col items-end gap-2">
       <Button variant="outline" size="sm" disabled={pending} onClick={handleClick}>
-        {pending ? "Opening…" : "Manage billing"}
+        {pending ? 'Opening…' : 'Manage billing'}
       </Button>
       {error ? (
         <Alert variant="destructive" className="max-w-xs">

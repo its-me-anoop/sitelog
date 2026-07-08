@@ -1,26 +1,31 @@
-import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
-import { getFirebaseReadiness } from "@/lib/firebase-status";
-import { FirebaseNotConfiguredPanel } from "@/components/firebase-not-configured-panel";
-import { getCompositionRoot } from "@/lib/composition-root";
-import { userOrgsCollection } from "@sitelog/firebase-adapter";
-import { OnboardingWizard } from "./onboarding-wizard";
+import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import { getSession } from '@/lib/session';
+import { getFirebaseReadiness } from '@/lib/firebase-status';
+import { FirebaseNotConfiguredPanel } from '@/components/firebase-not-configured-panel';
+import { getCompositionRoot } from '@/lib/composition-root';
+import { userOrgsCollection } from '@sitelog/firebase-adapter';
+import { OnboardingWizard } from './onboarding-wizard';
 
-export const metadata: Metadata = { title: "Set up your organisation — SiteLog" };
+export const metadata: Metadata = { title: 'Set up your organisation — SiteLog' };
 
 export default async function OnboardingPage() {
   const readiness = getFirebaseReadiness();
   if (!readiness.ready) {
-    return <FirebaseNotConfiguredPanel adminConfigured={readiness.adminConfigured} clientConfigured={readiness.clientConfigured} />;
+    return (
+      <FirebaseNotConfiguredPanel
+        adminConfigured={readiness.adminConfigured}
+        clientConfigured={readiness.clientConfigured}
+      />
+    );
   }
 
   const actor = await getSession();
   if (!actor) {
-    redirect("/login");
+    redirect('/login');
   }
   if (!actor.emailVerified) {
-    redirect("/verify-email");
+    redirect('/verify-email');
   }
 
   const { db } = getCompositionRoot();

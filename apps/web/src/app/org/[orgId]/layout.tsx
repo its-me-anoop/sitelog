@@ -1,9 +1,9 @@
-import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
-import { getCompositionRoot } from "@/lib/composition-root";
-import { SessionReissuer } from "@/components/session-reissuer";
-import { AppNav } from "@/components/app-nav";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { redirect } from 'next/navigation';
+import { getSession } from '@/lib/session';
+import { getCompositionRoot } from '@/lib/composition-root';
+import { SessionReissuer } from '@/components/session-reissuer';
+import { AppNav } from '@/components/app-nav';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 /**
  * The authenticated app shell (task item 6). Org context lives in the URL,
@@ -35,7 +35,9 @@ export default async function OrgLayout({
       <div className="mx-auto max-w-lg px-6 py-16">
         <Alert variant="destructive">
           <AlertTitle>No access</AlertTitle>
-          <AlertDescription>You&apos;re not a member of this organisation, or it doesn&apos;t exist.</AlertDescription>
+          <AlertDescription>
+            You&apos;re not a member of this organisation, or it doesn&apos;t exist.
+          </AlertDescription>
         </Alert>
       </div>
     );

@@ -16,10 +16,10 @@ SiteLog is read by people who get audited for a living: practice managers, regis
 
 ## 2. Typography
 
-| Role | Font | Weights | Source |
-|---|---|---|---|
-| Display / headings | **Fraunces** (optical size axis, `opsz` 72–144 for hero, 28–48 for section heads) | 500 (Medium), 600 (SemiBold), and italic 500 for emphasis words | `next/font/google` — `Fraunces` |
-| Body / UI | **Public Sans** | 400 (body), 500 (labels/UI), 600 (buttons/emphasis), 700 (rare, strong emphasis) | `next/font/google` — `Public_Sans` |
+| Role               | Font                                                                              | Weights                                                                          | Source                             |
+| ------------------ | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------- |
+| Display / headings | **Fraunces** (optical size axis, `opsz` 72–144 for hero, 28–48 for section heads) | 500 (Medium), 600 (SemiBold), and italic 500 for emphasis words                  | `next/font/google` — `Fraunces`    |
+| Body / UI          | **Public Sans**                                                                   | 400 (body), 500 (labels/UI), 600 (buttons/emphasis), 700 (rare, strong emphasis) | `next/font/google` — `Public_Sans` |
 
 **Rationale.** Fraunces is a soft, high-contrast serif with real editorial character — it reads as considered and human, avoids the "generic AI SaaS" register, and its optical-size axis lets a single family scale from an 88px hero word to a 24px card heading without looking stretched. Public Sans is a plain, exceptionally legible humanist sans built for long-form government/regulatory reading (US Web Design System) — apt for a compliance product, quietly credible, and explicitly not Inter/Roboto/Open Sans/Lato/Montserrat/Arial/IBM Plex. The pairing signals "serious document" (Fraunces headline) + "clear instruction" (Public Sans body), which mirrors the product itself: a register with a human voice.
 
@@ -34,39 +34,39 @@ Tinted neutrals: all greys carry `hue 195` (the brand teal) at chroma 0.006–0.
 ```css
 @theme {
   /* Neutrals — tinted toward brand hue 195 */
-  --color-bg:            oklch(97.6% 0.006 195); /* page background */
-  --color-bg-subtle:     oklch(95.0% 0.008 195); /* alternating section band */
-  --color-surface:       oklch(99.0% 0.004 195); /* raised panel / input fill */
-  --color-border:        oklch(88.0% 0.010 195);
-  --color-border-strong: oklch(78.0% 0.012 195);
+  --color-bg: oklch(97.6% 0.006 195); /* page background */
+  --color-bg-subtle: oklch(95% 0.008 195); /* alternating section band */
+  --color-surface: oklch(99% 0.004 195); /* raised panel / input fill */
+  --color-border: oklch(88% 0.01 195);
+  --color-border-strong: oklch(78% 0.012 195);
 
-  --color-text-primary:   oklch(23.0% 0.014 195); /* body copy, headings */
-  --color-text-secondary: oklch(42.0% 0.016 195); /* subheads, secondary copy */
-  --color-text-muted:     oklch(55.0% 0.014 195); /* captions, timestamps */
-  --color-text-on-brand:  oklch(98.0% 0.006 195); /* text on brand-600 fill */
+  --color-text-primary: oklch(23% 0.014 195); /* body copy, headings */
+  --color-text-secondary: oklch(42% 0.016 195); /* subheads, secondary copy */
+  --color-text-muted: oklch(55% 0.014 195); /* captions, timestamps */
+  --color-text-on-brand: oklch(98% 0.006 195); /* text on brand-600 fill */
 
   /* Brand — deep teal-ink, used deliberately (Committed strategy) */
-  --color-brand-100: oklch(93.0% 0.030 195); /* badge / tag fill */
-  --color-brand-300: oklch(75.0% 0.070 195); /* decorative rule, chart */
-  --color-brand-500: oklch(48.0% 0.100 195); /* links, icons */
-  --color-brand-600: oklch(38.0% 0.090 195); /* primary CTA fill */
-  --color-brand-700: oklch(31.0% 0.085 195); /* primary CTA hover/active */
+  --color-brand-100: oklch(93% 0.03 195); /* badge / tag fill */
+  --color-brand-300: oklch(75% 0.07 195); /* decorative rule, chart */
+  --color-brand-500: oklch(48% 0.1 195); /* links, icons */
+  --color-brand-600: oklch(38% 0.09 195); /* primary CTA fill */
+  --color-brand-700: oklch(31% 0.085 195); /* primary CTA hover/active */
 
   /* Accent — warm clay, reserved for the evidence/proof motif only */
-  --color-accent-100: oklch(92.0% 0.035 55);
-  --color-accent-600: oklch(52.0% 0.140 55);
-  --color-accent-700: oklch(43.0% 0.130 55);
+  --color-accent-100: oklch(92% 0.035 55);
+  --color-accent-600: oklch(52% 0.14 55);
+  --color-accent-700: oklch(43% 0.13 55);
 
   /* Status — genuinely restrained; state only, never decoration */
-  --color-success-100: oklch(93.0% 0.035 145);
-  --color-success-600: oklch(45.0% 0.110 145);
-  --color-warning-100: oklch(93.0% 0.040 80);
-  --color-warning-700: oklch(38.0% 0.110 75); /* text on warning-100 */
-  --color-danger-100:  oklch(93.0% 0.030 25);
-  --color-danger-600:  oklch(48.0% 0.160 25);
+  --color-success-100: oklch(93% 0.035 145);
+  --color-success-600: oklch(45% 0.11 145);
+  --color-warning-100: oklch(93% 0.04 80);
+  --color-warning-700: oklch(38% 0.11 75); /* text on warning-100 */
+  --color-danger-100: oklch(93% 0.03 25);
+  --color-danger-600: oklch(48% 0.16 25);
 
-  --font-display: "Fraunces", ui-serif, Georgia, serif;
-  --font-body: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces', ui-serif, Georgia, serif;
+  --font-body: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
 }
 ```
 
@@ -89,16 +89,16 @@ Tinted neutrals: all greys carry `hue 195` (the brand teal) at chroma 0.006–0.
 
 Base 16px, ratio 1.333 (perfect fourth) for confident jumps between the few levels this page needs.
 
-| Token | Size | Line-height | Weight / face | Use |
-|---|---|---|---|---|
-| `display-hero` | 72px (56px < 768px) | 1.08 | Fraunces 600 | Hero headline only |
-| `display-lg` | 44px | 1.15 | Fraunces 600 | Section headings (h2) |
-| `display-md` | 33px | 1.2 | Fraunces 500 | Sub-section headings (h3) |
-| `display-sm` | 25px | 1.3 | Fraunces 500 | Card/feature headings (h4) |
-| `lead` | 20px | 1.6 | Public Sans 400 | Hero subhead, section intros |
-| `body` | 16px | 1.65 | Public Sans 400 | All body copy |
-| `body-sm` | 14px | 1.6 | Public Sans 400 | Captions, footnotes (never below 14px) |
-| `label` | 13px | 1.4 | Public Sans 600, uppercase, tracking 0.06em | Eyebrows, form labels — short strings only |
+| Token          | Size                | Line-height | Weight / face                               | Use                                        |
+| -------------- | ------------------- | ----------- | ------------------------------------------- | ------------------------------------------ |
+| `display-hero` | 72px (56px < 768px) | 1.08        | Fraunces 600                                | Hero headline only                         |
+| `display-lg`   | 44px                | 1.15        | Fraunces 600                                | Section headings (h2)                      |
+| `display-md`   | 33px                | 1.2         | Fraunces 500                                | Sub-section headings (h3)                  |
+| `display-sm`   | 25px                | 1.3         | Fraunces 500                                | Card/feature headings (h4)                 |
+| `lead`         | 20px                | 1.6         | Public Sans 400                             | Hero subhead, section intros               |
+| `body`         | 16px                | 1.65        | Public Sans 400                             | All body copy                              |
+| `body-sm`      | 14px                | 1.6         | Public Sans 400                             | Captions, footnotes (never below 14px)     |
+| `label`        | 13px                | 1.4         | Public Sans 600, uppercase, tracking 0.06em | Eyebrows, form labels — short strings only |
 
 Body copy max-width: **68ch**. Letter-spacing on body/lead/display: 0 (default); only `label` uses tracking, and it stays short (one to three words), consistent with "wide tracking is for short uppercase labels only." Heading order on the page is strictly h1 → h2 → h3 → h4, no skipped levels (see §7).
 
@@ -138,6 +138,7 @@ Two-column, asymmetric: left column 58% width, left-aligned copy; right column 4
 #0841   07 Jul 2026 18:02:11   Fridge check — completed              Priya K. hash 71c2…
 #0840   07 Jul 2026 09:00:00   Fire alarm weekly — missed (system)   —        hash 0e4d…
 ```
+
 in a `surface` panel, `border` hairline, 24px padding, sequence numbers in `text-muted`, event text in `text-primary`, hash prefixes in `brand-500`. This is the single visual proof-point of the whole page — grounded, legible, not decorative.
 
 **Copy:**
@@ -166,6 +167,7 @@ Three distinct treatments in sequence — each one earns its own layout rather t
 **Block B — full-bleed narrow strip, `bg-subtle`, single centred statement (the one deliberate use of centring on the page, for a short standalone claim):** "Corrective actions aren't optional extras. An out-of-range fridge reading raises an exception automatically, tells the person what to do — quarantine the stock, note the excursion, tell the manager — and stays open on the dashboard until someone resolves it with a note."
 
 **Block C — left-aligned list layout (not cards): four short entries as a definition list, generous 32px gaps between entries, no borders or containers around each:**
+
 - **Kiosk mode for shared PCs.** Reception shares one computer between six people. Each check still requires a name and a 4-digit PIN, so every entry is attributable to a person, not a terminal.
 - **Amendments, not edits.** Nothing is ever edited or deleted. A correction is saved as a new entry that references the original, with a mandatory reason — both stay visible, always.
 - **Template packs.** Start from a GP surgery pack — vaccine fridge, Legionella, fire alarm, extinguishers, drills — and adjust every check before you switch it on.
@@ -199,6 +201,7 @@ No CTA in this band — it's a standalone assurance, not a conversion moment.
 Asymmetric: a single pricing panel (not a 3-tier comparison grid, because there is one plan) on the left third, explanatory content on the right two-thirds — flipping the usual pricing-table convention because there's nothing to compare.
 
 **Left panel** (`surface`, `border` hairline, 32px padding, no drop shadow):
+
 - Label: "PRICING"
 - Price, `display-lg`: "£39" with `/site/month` in `body`, `text-muted`, set inline after it
 - "30-day free trial. No card required." (`body-sm`)

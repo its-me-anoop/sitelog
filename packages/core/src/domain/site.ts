@@ -78,7 +78,9 @@ export interface CreateSiteInput {
 export function createSite(input: CreateSiteInput): Site {
   const workingDays = input.workingDays ?? DEFAULT_WORKING_DAYS;
   if (!isValidWorkingDays(workingDays)) {
-    throw new Error('createSite: workingDays must be a non-empty set of distinct weekday indices (1..7)');
+    throw new Error(
+      'createSite: workingDays must be a non-empty set of distinct weekday indices (1..7)',
+    );
   }
 
   return {

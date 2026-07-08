@@ -1,22 +1,22 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { createUserWithEmailAndPassword, sendEmailVerification } from "firebase/auth";
-import { getFirebaseAuth } from "@/lib/firebase-client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { createUserWithEmailAndPassword, sendEmailVerification } from 'firebase/auth';
+import { getFirebaseAuth } from '@/lib/firebase-client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 /** ORG-1: email+password signup, then a verification email — organisation
  * creation is blocked server-side until the email is verified (see
  * /onboarding and actions/organisations/createOrganisation.ts). */
 export function SignupForm() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,16 +30,16 @@ export function SignupForm() {
       await sendEmailVerification(credential.user);
 
       const idToken = await credential.user.getIdToken();
-      const response = await fetch("/api/auth/session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const response = await fetch('/api/auth/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ idToken }),
       });
       if (!response.ok) {
-        throw new Error("Could not start your session. Please try signing in.");
+        throw new Error('Could not start your session. Please try signing in.');
       }
 
-      router.push("/verify-email");
+      router.push('/verify-email');
     } catch (err) {
       setError(mapSignupError(err));
     } finally {
@@ -87,12 +87,12 @@ export function SignupForm() {
         </div>
 
         <Button type="submit" disabled={submitting} className="mt-2">
-          {submitting ? "Creating account…" : "Create account"}
+          {submitting ? 'Creating account…' : 'Create account'}
         </Button>
       </form>
 
       <p className="mt-6 text-sm text-text-secondary">
-        Already have an account?{" "}
+        Already have an account?{' '}
         <Link href="/login" className="font-medium text-brand-600 underline underline-offset-4">
           Sign in
         </Link>
@@ -104,13 +104,13 @@ export function SignupForm() {
 function mapSignupError(err: unknown): string {
   const code = (err as { code?: string })?.code;
   switch (code) {
-    case "auth/email-already-in-use":
-      return "An account already exists for that email. Try signing in instead.";
-    case "auth/weak-password":
-      return "Choose a password with at least 8 characters.";
-    case "auth/invalid-email":
-      return "Enter a valid email address.";
+    case 'auth/email-already-in-use':
+      return 'An account already exists for that email. Try signing in instead.';
+    case 'auth/weak-password':
+      return 'Choose a password with at least 8 characters.';
+    case 'auth/invalid-email':
+      return 'Enter a valid email address.';
     default:
-      return "Something went wrong creating your account. Please try again.";
+      return 'Something went wrong creating your account. Please try again.';
   }
 }

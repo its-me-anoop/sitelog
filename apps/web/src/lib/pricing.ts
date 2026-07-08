@@ -8,7 +8,7 @@ export const PRICE_PER_SITE_GBP = 39;
 
 export const TRIAL_DAYS = 30;
 
-export const CURRENCY_SYMBOL = "£";
+export const CURRENCY_SYMBOL = '£';
 
 export const formattedPricePerSite = `${CURRENCY_SYMBOL}${PRICE_PER_SITE_GBP}`;
 
@@ -20,5 +20,5 @@ export const multiSiteExample = {
   },
 };
 
-export const SIGNUP_HREF = "/signup";
-export const LOGIN_HREF = "/login";
+export const SIGNUP_HREF = '/signup';
+export const LOGIN_HREF = '/login';

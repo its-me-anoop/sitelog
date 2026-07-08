@@ -1,10 +1,10 @@
-"use server";
+'use server';
 
-import { z } from "zod";
-import { getSession } from "@/lib/session";
-import { getCompositionRoot } from "@/lib/composition-root";
-import { actionError, actionOk, type ActionResult } from "@/lib/action-result";
-import { getMonthlyPriceId, getStripeClient, isStripeConfigured } from "@/lib/stripe";
+import { z } from 'zod';
+import { getSession } from '@/lib/session';
+import { getCompositionRoot } from '@/lib/composition-root';
+import { actionError, actionOk, type ActionResult } from '@/lib/action-result';
+import { getMonthlyPriceId, getStripeClient, isStripeConfigured } from '@/lib/stripe';
 
 const inputSchema = z.object({ orgId: z.string().min(1), siteId: z.string().min(1) });
 
@@ -26,28 +26,33 @@ const TRIAL_END_SAFETY_MARGIN_SECONDS = 60 * 60;
  * themselves out of fixing billing (RBAC-3's irreducibility guarantee,
  * applied to billing specifically).
  */
-export async function startCheckout(input: StartCheckoutInput): Promise<ActionResult<{ url: string }>> {
+export async function startCheckout(
+  input: StartCheckoutInput,
+): Promise<ActionResult<{ url: string }>> {
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) {
-    return actionError("invalid-input", "Invalid request.");
+    return actionError('invalid-input', 'Invalid request.');
   }
 
   if (!isStripeConfigured()) {
-    return actionError("stripe-not-configured", "Stripe is not configured for this environment yet.");
+    return actionError(
+      'stripe-not-configured',
+      'Stripe is not configured for this environment yet.',
+    );
   }
 
   const actor = await getSession();
   if (!actor) {
-    return actionError("unauthenticated", "Sign in to continue.");
+    return actionError('unauthenticated', 'Sign in to continue.');
   }
 
   const { memberships, organisations, sites, siteBilling } = getCompositionRoot();
   const membership = await memberships.getByUser(parsed.data.orgId, actor.uid);
   if (!membership) {
-    return actionError("no-membership", "You're not a member of this organisation.");
+    return actionError('no-membership', "You're not a member of this organisation.");
   }
-  if (membership.role !== "owner") {
-    return actionError("forbidden", "Only the organisation owner can manage billing.");
+  if (membership.role !== 'owner') {
+    return actionError('forbidden', 'Only the organisation owner can manage billing.');
   }
 
   const [org, site, billing] = await Promise.all([
@@ -56,13 +61,13 @@ export async function startCheckout(input: StartCheckoutInput): Promise<ActionRe
     siteBilling.getBilling(parsed.data.orgId, parsed.data.siteId),
   ]);
   if (!org || !site || !billing) {
-    return actionError("not-found", "That site no longer exists.");
+    return actionError('not-found', 'That site no longer exists.');
   }
   if (site.retired) {
-    return actionError("invalid-input", "Retired sites can't be subscribed.");
+    return actionError('invalid-input', "Retired sites can't be subscribed.");
   }
   if (billing.stripeSubscriptionId) {
-    return actionError("invalid-input", "This site already has a subscription.");
+    return actionError('invalid-input', 'This site already has a subscription.');
   }
 
   const stripe = getStripeClient();
@@ -77,7 +82,7 @@ export async function startCheckout(input: StartCheckoutInput): Promise<ActionRe
     await organisations.save({ ...org, stripeCustomerId });
   }
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
   const billingUrl = new URL(`/org/${parsed.data.orgId}/billing`, appUrl);
 
   // Honour the original 30-day no-card trial exactly once, by Stripe,
@@ -91,7 +96,7 @@ export async function startCheckout(input: StartCheckoutInput): Promise<ActionRe
     trialEndSeconds > nowSeconds + TRIAL_END_SAFETY_MARGIN_SECONDS ? trialEndSeconds : undefined;
 
   const session = await stripe.checkout.sessions.create({
-    mode: "subscription",
+    mode: 'subscription',
     customer: stripeCustomerId,
     line_items: [{ price: getMonthlyPriceId(), quantity: 1 }],
     metadata: { orgId: parsed.data.orgId, siteId: parsed.data.siteId },
@@ -104,7 +109,7 @@ export async function startCheckout(input: StartCheckoutInput): Promise<ActionRe
   });
 
   if (!session.url) {
-    return actionError("unexpected", "Stripe did not return a checkout URL. Try again.");
+    return actionError('unexpected', 'Stripe did not return a checkout URL. Try again.');
   }
   return actionOk({ url: session.url });
 }

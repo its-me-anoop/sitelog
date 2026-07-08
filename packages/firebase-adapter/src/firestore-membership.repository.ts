@@ -1,7 +1,11 @@
 import type { Membership, MembershipRepository } from '@sitelog/core';
 import type { Firestore } from 'firebase-admin/firestore';
 import { memberDoc, membersCollection, organisationDoc, userOrgDoc } from './collections.js';
-import { membershipFromFirestore, membershipToFirestore, type FirestoreMembership } from './converters.js';
+import {
+  membershipFromFirestore,
+  membershipToFirestore,
+  type FirestoreMembership,
+} from './converters.js';
 
 /**
  * ADR-2: `organisations/{orgId}/members/{userId}` is the source of truth;

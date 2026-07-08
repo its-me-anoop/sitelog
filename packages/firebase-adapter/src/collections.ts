@@ -29,15 +29,28 @@ export function siteDoc(db: Firestore, orgId: string, siteId: string): DocumentR
   return sitesCollection(db, orgId).doc(siteId);
 }
 
-export function siteAuditChainStateDoc(db: Firestore, orgId: string, siteId: string): DocumentReference {
+export function siteAuditChainStateDoc(
+  db: Firestore,
+  orgId: string,
+  siteId: string,
+): DocumentReference {
   return siteDoc(db, orgId, siteId).collection('_auditChain').doc('state');
 }
 
-export function siteAuditEventsCollection(db: Firestore, orgId: string, siteId: string): CollectionReference {
+export function siteAuditEventsCollection(
+  db: Firestore,
+  orgId: string,
+  siteId: string,
+): CollectionReference {
   return siteDoc(db, orgId, siteId).collection('auditEvents');
 }
 
-export function siteAuditEventDoc(db: Firestore, orgId: string, siteId: string, seq: number): DocumentReference {
+export function siteAuditEventDoc(
+  db: Firestore,
+  orgId: string,
+  siteId: string,
+  seq: number,
+): DocumentReference {
   return siteAuditEventsCollection(db, orgId, siteId).doc(paddedSeq(seq));
 }
 

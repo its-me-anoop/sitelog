@@ -1,4 +1,4 @@
-const NODES = ["entry N-1", "hash", "entry N", "hash", "entry N+1"];
+const NODES = ['entry N-1', 'hash', 'entry N', 'hash', 'entry N+1'];
 
 /**
  * Hash-chain diagram — docs/design/landing-page.md §6.5.
@@ -24,9 +24,7 @@ export function HashChainDiagram() {
               ) : (
                 <span className="text-body-sm text-accent-600">{node}</span>
               )}
-              {index < NODES.length - 1 ? (
-                <span className="h-px w-6 bg-accent-600" />
-              ) : null}
+              {index < NODES.length - 1 ? <span className="h-px w-6 bg-accent-600" /> : null}
             </div>
           );
         })}

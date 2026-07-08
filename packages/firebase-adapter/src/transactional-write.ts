@@ -66,7 +66,11 @@ async function runAuditedTransaction<T>(
   chainStateRef: DocumentReference,
   eventDocRef: (seq: number) => DocumentReference,
   scopeId: string,
-  build: (tx: Transaction, chainState: ChainState, timestamp: Date) => Promise<AuditedTransactionBuildResult<T>>,
+  build: (
+    tx: Transaction,
+    chainState: ChainState,
+    timestamp: Date,
+  ) => Promise<AuditedTransactionBuildResult<T>>,
 ): Promise<T> {
   return deps.db.runTransaction(async (tx) => {
     const timestamp = deps.clock.now();
@@ -96,7 +100,11 @@ export function runSiteAuditedTransaction<T>(
   deps: AuditedTransactionDeps,
   orgId: string,
   siteId: string,
-  build: (tx: Transaction, chainState: ChainState, timestamp: Date) => Promise<AuditedTransactionBuildResult<T>>,
+  build: (
+    tx: Transaction,
+    chainState: ChainState,
+    timestamp: Date,
+  ) => Promise<AuditedTransactionBuildResult<T>>,
 ): Promise<T> {
   return runAuditedTransaction(
     deps,
@@ -118,7 +126,11 @@ export function runSiteAuditedTransaction<T>(
 export function runOrgAuditedTransaction<T>(
   deps: AuditedTransactionDeps,
   orgId: string,
-  build: (tx: Transaction, chainState: ChainState, timestamp: Date) => Promise<AuditedTransactionBuildResult<T>>,
+  build: (
+    tx: Transaction,
+    chainState: ChainState,
+    timestamp: Date,
+  ) => Promise<AuditedTransactionBuildResult<T>>,
 ): Promise<T> {
   return runAuditedTransaction(
     deps,

@@ -1,17 +1,17 @@
-import type { Metadata } from "next";
-import { resolveEffectiveBillingStatus } from "@sitelog/core";
-import { getSession } from "@/lib/session";
-import { getCompositionRoot } from "@/lib/composition-root";
-import { isStripeConfigured } from "@/lib/stripe";
-import { daysRemaining } from "@/lib/billing-status-display";
-import { formattedPricePerSite } from "@/lib/pricing";
-import { BillingTable, type BillingSiteRow } from "@/components/billing/billing-table";
-import { ManageBillingLink } from "@/components/billing/manage-billing-link";
-import { StripeNotConfiguredPanel } from "@/components/billing/stripe-not-configured-panel";
-import { OwnerOnlyPanel } from "@/components/billing/owner-only-panel";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import type { Metadata } from 'next';
+import { resolveEffectiveBillingStatus } from '@sitelog/core';
+import { getSession } from '@/lib/session';
+import { getCompositionRoot } from '@/lib/composition-root';
+import { isStripeConfigured } from '@/lib/stripe';
+import { daysRemaining } from '@/lib/billing-status-display';
+import { formattedPricePerSite } from '@/lib/pricing';
+import { BillingTable, type BillingSiteRow } from '@/components/billing/billing-table';
+import { ManageBillingLink } from '@/components/billing/manage-billing-link';
+import { StripeNotConfiguredPanel } from '@/components/billing/stripe-not-configured-panel';
+import { OwnerOnlyPanel } from '@/components/billing/owner-only-panel';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
-export const metadata: Metadata = { title: "Billing — SiteLog" };
+export const metadata: Metadata = { title: 'Billing — SiteLog' };
 
 /**
  * BIL-1/BIL-2: Owner-only billing page listing every active site's
@@ -37,7 +37,7 @@ export default async function BillingPage({
   if (!actor || !membership) {
     return <OwnerOnlyPanel />;
   }
-  if (membership.role !== "owner") {
+  if (membership.role !== 'owner') {
     return <OwnerOnlyPanel />;
   }
 
@@ -49,13 +49,15 @@ export default async function BillingPage({
   const rows: BillingSiteRow[] = await Promise.all(
     activeSites.map(async (site) => {
       const billing = await siteBilling.getBilling(orgId, site.id);
-      const effectiveStatus = billing ? resolveEffectiveBillingStatus(billing, now) : "trialing";
+      const effectiveStatus = billing ? resolveEffectiveBillingStatus(billing, now) : 'trialing';
       return {
         siteId: site.id,
         siteName: site.name,
         effectiveStatus,
         trialDaysLeft:
-          billing && effectiveStatus === "trialing" ? daysRemaining(billing.trialEndsAt.getTime(), now.getTime()) : null,
+          billing && effectiveStatus === 'trialing'
+            ? daysRemaining(billing.trialEndsAt.getTime(), now.getTime())
+            : null,
         hasSubscription: Boolean(billing?.stripeSubscriptionId),
       } satisfies BillingSiteRow;
     }),
@@ -67,23 +69,28 @@ export default async function BillingPage({
         <div>
           <h1 className="font-display text-2xl font-semibold text-text-primary">Billing</h1>
           <p className="mt-1 text-sm text-text-secondary">
-            One subscription per active site, {formattedPricePerSite}/month. Every new site trials free for 30 days
-            — no card required.
+            One subscription per active site, {formattedPricePerSite}/month. Every new site trials
+            free for 30 days — no card required.
           </p>
         </div>
         {stripeConfigured && org?.stripeCustomerId ? <ManageBillingLink orgId={orgId} /> : null}
       </div>
 
-      {checkout === "success" ? (
+      {checkout === 'success' ? (
         <Alert>
           <AlertTitle>Subscription started</AlertTitle>
-          <AlertDescription>Stripe may take a few seconds to confirm — refresh if the status below hasn&apos;t updated yet.</AlertDescription>
+          <AlertDescription>
+            Stripe may take a few seconds to confirm — refresh if the status below hasn&apos;t
+            updated yet.
+          </AlertDescription>
         </Alert>
       ) : null}
-      {checkout === "cancelled" ? (
+      {checkout === 'cancelled' ? (
         <Alert>
           <AlertTitle>Checkout cancelled</AlertTitle>
-          <AlertDescription>No changes were made. You can subscribe any time before the trial ends.</AlertDescription>
+          <AlertDescription>
+            No changes were made. You can subscribe any time before the trial ends.
+          </AlertDescription>
         </Alert>
       ) : null}
 
@@ -91,7 +98,9 @@ export default async function BillingPage({
 
       {activeSites.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border p-10 text-center">
-          <h2 className="font-display text-lg font-semibold text-text-primary">No active sites yet</h2>
+          <h2 className="font-display text-lg font-semibold text-text-primary">
+            No active sites yet
+          </h2>
           <p className="mx-auto mt-1 max-w-sm text-sm text-text-secondary">
             Add a site to start its 30-day trial — nothing to bill until you subscribe.
           </p>

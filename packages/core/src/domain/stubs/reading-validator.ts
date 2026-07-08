@@ -15,9 +15,7 @@ export interface ReadingFieldDefinition {
   rule: ReadingRule;
 }
 
-export type ReadingValidationResult =
-  | { valid: true }
-  | { valid: false; message: string };
+export type ReadingValidationResult = { valid: true } | { valid: false; message: string };
 
 export interface ReadingValidator {
   /** Validates a single numeric value against its field's rule, returning a

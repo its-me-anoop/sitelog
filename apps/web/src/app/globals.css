@@ -1,6 +1,6 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -98,34 +98,34 @@
 :root {
   /* Neutrals — tinted toward brand hue 195, never pure black/white */
   --bg: oklch(97.6% 0.006 195);
-  --bg-subtle: oklch(95.0% 0.008 195);
-  --surface: oklch(99.0% 0.004 195);
-  --border-strong: oklch(78.0% 0.012 195);
+  --bg-subtle: oklch(95% 0.008 195);
+  --surface: oklch(99% 0.004 195);
+  --border-strong: oklch(78% 0.012 195);
 
-  --text-primary: oklch(23.0% 0.014 195);
-  --text-secondary: oklch(42.0% 0.016 195);
-  --text-muted: oklch(55.0% 0.014 195);
-  --text-on-brand: oklch(98.0% 0.006 195);
+  --text-primary: oklch(23% 0.014 195);
+  --text-secondary: oklch(42% 0.016 195);
+  --text-muted: oklch(55% 0.014 195);
+  --text-on-brand: oklch(98% 0.006 195);
 
   /* Brand — deep teal-ink, Committed strategy */
-  --brand-100: oklch(93.0% 0.030 195);
-  --brand-300: oklch(75.0% 0.070 195);
-  --brand-500: oklch(48.0% 0.100 195);
-  --brand-600: oklch(38.0% 0.090 195);
-  --brand-700: oklch(31.0% 0.085 195);
+  --brand-100: oklch(93% 0.03 195);
+  --brand-300: oklch(75% 0.07 195);
+  --brand-500: oklch(48% 0.1 195);
+  --brand-600: oklch(38% 0.09 195);
+  --brand-700: oklch(31% 0.085 195);
 
   /* Accent — warm clay, reserved for the evidence/proof motif only */
-  --accent-100: oklch(92.0% 0.035 55);
-  --accent-600: oklch(52.0% 0.140 55);
-  --accent-700: oklch(43.0% 0.130 55);
+  --accent-100: oklch(92% 0.035 55);
+  --accent-600: oklch(52% 0.14 55);
+  --accent-700: oklch(43% 0.13 55);
 
   /* Status — state only, never decoration */
-  --success-100: oklch(93.0% 0.035 145);
-  --success-600: oklch(45.0% 0.110 145);
-  --warning-100: oklch(93.0% 0.040 80);
-  --warning-700: oklch(38.0% 0.110 75);
-  --danger-100: oklch(93.0% 0.030 25);
-  --danger-600: oklch(48.0% 0.160 25);
+  --success-100: oklch(93% 0.035 145);
+  --success-600: oklch(45% 0.11 145);
+  --warning-100: oklch(93% 0.04 80);
+  --warning-700: oklch(38% 0.11 75);
+  --danger-100: oklch(93% 0.03 25);
+  --danger-600: oklch(48% 0.16 25);
 
   /* shadcn contract, mapped onto the brand palette above */
   --background: var(--bg);
@@ -143,7 +143,7 @@
   --accent: var(--brand-100);
   --accent-foreground: var(--brand-700);
   --destructive: var(--danger-600);
-  --border: oklch(88.0% 0.010 195);
+  --border: oklch(88% 0.01 195);
   --input: var(--border);
   --ring: var(--brand-500);
   --chart-1: var(--brand-300);

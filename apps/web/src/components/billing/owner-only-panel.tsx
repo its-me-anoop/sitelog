@@ -1,4 +1,4 @@
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 /**
  * BIL-2: billing access is Owner-only, gated by `role === "owner"` directly
@@ -12,8 +12,8 @@ export function OwnerOnlyPanel() {
       <Alert variant="destructive">
         <AlertTitle>Owners only</AlertTitle>
         <AlertDescription>
-          Billing is managed by your organisation&apos;s Owner. Ask them to make a change, or to add you as an Owner
-          if you believe this is a mistake.
+          Billing is managed by your organisation&apos;s Owner. Ask them to make a change, or to add
+          you as an Owner if you believe this is a mistake.
         </AlertDescription>
       </Alert>
     </div>

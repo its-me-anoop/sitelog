@@ -1,5 +1,5 @@
-import "server-only";
-import Stripe from "stripe";
+import 'server-only';
+import Stripe from 'stripe';
 
 /**
  * Pinned to the API version this SDK version (`stripe@22.3.0`) compiles its
@@ -7,13 +7,13 @@ import Stripe from "stripe";
  * "pin dependencies deliberately" spirit applied to a third-party API
  * version, not just the npm package version. Bump both together.
  */
-const STRIPE_API_VERSION = "2026-06-24.dahlia" as const;
+const STRIPE_API_VERSION = '2026-06-24.dahlia' as const;
 
 export class StripeNotConfiguredError extends Error {
   constructor() {
     super(
-      "Stripe is not configured. Set STRIPE_SECRET_KEY and STRIPE_PRICE_ID_MONTHLY " +
-        "(and STRIPE_WEBHOOK_SECRET for the webhook route). See apps/web/.env.example.",
+      'Stripe is not configured. Set STRIPE_SECRET_KEY and STRIPE_PRICE_ID_MONTHLY ' +
+        '(and STRIPE_WEBHOOK_SECRET for the webhook route). See apps/web/.env.example.',
     );
   }
 }

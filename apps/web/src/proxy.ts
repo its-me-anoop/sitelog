@@ -1,5 +1,5 @@
-import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE_NAME } from "@/lib/session-cookie-name";
+import { NextResponse, type NextRequest } from 'next/server';
+import { SESSION_COOKIE_NAME } from '@/lib/session-cookie-name';
 
 /**
  * Coarse auth gate for the authenticated app shell (ARCHITECTURE.md §5).
@@ -20,13 +20,13 @@ import { SESSION_COOKIE_NAME } from "@/lib/session-cookie-name";
 export function proxy(request: NextRequest) {
   const hasSession = Boolean(request.cookies.get(SESSION_COOKIE_NAME)?.value);
   if (!hasSession) {
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("next", request.nextUrl.pathname);
+    const loginUrl = new URL('/login', request.url);
+    loginUrl.searchParams.set('next', request.nextUrl.pathname);
     return NextResponse.redirect(loginUrl);
   }
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/onboarding/:path*", "/org/:path*"],
+  matcher: ['/onboarding/:path*', '/org/:path*'],
 };

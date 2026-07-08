@@ -1,7 +1,16 @@
 import type { AuditEvent, AuditEventRepository, ChainState } from '@sitelog/core';
 import type { Firestore } from 'firebase-admin/firestore';
-import { paddedSeq, siteAuditChainStateDoc, siteAuditEventDoc, siteAuditEventsCollection } from './collections.js';
-import { auditEventFromFirestore, auditEventToFirestore, type FirestoreAuditEvent } from './converters.js';
+import {
+  paddedSeq,
+  siteAuditChainStateDoc,
+  siteAuditEventDoc,
+  siteAuditEventsCollection,
+} from './collections.js';
+import {
+  auditEventFromFirestore,
+  auditEventToFirestore,
+  type FirestoreAuditEvent,
+} from './converters.js';
 
 const GENESIS_STATE: ChainState = { lastSeq: 0, lastHash: null };
 
@@ -24,18 +33,30 @@ export class FirestoreAuditEventRepository implements AuditEventRepository {
     return snap.data() as ChainState;
   }
 
-  async append(orgId: string, siteId: string, event: AuditEvent, nextState: ChainState): Promise<void> {
+  async append(
+    orgId: string,
+    siteId: string,
+    event: AuditEvent,
+    nextState: ChainState,
+  ): Promise<void> {
     await this.db.runTransaction(async (tx) => {
       tx.set(siteAuditEventDoc(this.db, orgId, siteId, event.seq), auditEventToFirestore(event));
       tx.set(siteAuditChainStateDoc(this.db, orgId, siteId), nextState);
     });
   }
 
-  async listBySeqRange(orgId: string, siteId: string, fromSeq: number, toSeq: number): Promise<AuditEvent[]> {
+  async listBySeqRange(
+    orgId: string,
+    siteId: string,
+    fromSeq: number,
+    toSeq: number,
+  ): Promise<AuditEvent[]> {
     if (toSeq < fromSeq) {
       return [];
     }
-    const refs = Array.from({ length: toSeq - fromSeq + 1 }, (_, i) => siteAuditEventDoc(this.db, orgId, siteId, fromSeq + i));
+    const refs = Array.from({ length: toSeq - fromSeq + 1 }, (_, i) =>
+      siteAuditEventDoc(this.db, orgId, siteId, fromSeq + i),
+    );
     const snaps = await this.db.getAll(...refs);
     return snaps
       .filter((snap) => snap.exists)

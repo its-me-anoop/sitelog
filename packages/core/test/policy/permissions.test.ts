@@ -167,7 +167,9 @@ describe('can() — trial/billing read-only enforcement (BIL-1)', () => {
 
   it('active billing is not read-only: full default matrix applies', () => {
     for (const key of ALL_KEYS) {
-      expect(can(ctx('staff', { billingStatus: 'active' }), key)).toBe(EXPECTED_DEFAULT_MATRIX.staff[key]);
+      expect(can(ctx('staff', { billingStatus: 'active' }), key)).toBe(
+        EXPECTED_DEFAULT_MATRIX.staff[key],
+      );
     }
   });
 });

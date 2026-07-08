@@ -1,17 +1,17 @@
-"use server";
+'use server';
 
-import { z } from "zod";
-import { DEFAULT_ROLE_PERMISSIONS, type Role } from "@sitelog/core";
+import { z } from 'zod';
+import { DEFAULT_ROLE_PERMISSIONS, type Role } from '@sitelog/core';
 import {
   memberDoc,
   organisationDoc,
   rolePermissionsDoc,
   runOrgAuditedTransaction,
   userOrgDoc,
-} from "@sitelog/firebase-adapter";
-import { getSession } from "@/lib/session";
-import { getCompositionRoot } from "@/lib/composition-root";
-import { actionError, actionOk, type ActionResult } from "@/lib/action-result";
+} from '@sitelog/firebase-adapter';
+import { getSession } from '@/lib/session';
+import { getCompositionRoot } from '@/lib/composition-root';
+import { actionError, actionOk, type ActionResult } from '@/lib/action-result';
 
 const inputSchema = z.object({ name: z.string().trim().min(2).max(200) });
 
@@ -27,18 +27,23 @@ export interface CreateOrganisationInput {
  * audit event on the new org's own audit chain, so the very first entry in
  * an org's history is never missing.
  */
-export async function createOrganisation(input: CreateOrganisationInput): Promise<ActionResult<{ orgId: string }>> {
+export async function createOrganisation(
+  input: CreateOrganisationInput,
+): Promise<ActionResult<{ orgId: string }>> {
   const actor = await getSession();
   if (!actor) {
-    return actionError("unauthenticated", "Sign in to create an organisation.");
+    return actionError('unauthenticated', 'Sign in to create an organisation.');
   }
   if (!actor.emailVerified) {
-    return actionError("email-not-verified", "Verify your email before creating an organisation (ORG-1).");
+    return actionError(
+      'email-not-verified',
+      'Verify your email before creating an organisation (ORG-1).',
+    );
   }
 
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) {
-    return actionError("invalid-input", "Enter an organisation name of at least 2 characters.");
+    return actionError('invalid-input', 'Enter an organisation name of at least 2 characters.');
   }
 
   const { db, ids, auditedTransactionDeps } = getCompositionRoot();
@@ -46,7 +51,7 @@ export async function createOrganisation(input: CreateOrganisationInput): Promis
   const name = parsed.data.name;
   const now = new Date();
 
-  const roles: Exclude<Role, "owner">[] = ["manager", "staff", "auditor"];
+  const roles: Exclude<Role, 'owner'>[] = ['manager', 'staff', 'auditor'];
 
   const orgId_ = await runOrgAuditedTransaction(auditedTransactionDeps, orgId, async (tx) => {
     tx.set(organisationDoc(db, orgId), {
@@ -61,14 +66,14 @@ export async function createOrganisation(input: CreateOrganisationInput): Promis
     tx.set(memberDoc(db, orgId, actor.uid), {
       orgId,
       userId: actor.uid,
-      email: actor.email ?? "",
-      role: "owner",
-      status: "active",
+      email: actor.email ?? '',
+      role: 'owner',
+      status: 'active',
       createdAt: now,
       invitedBy: actor.uid,
     });
 
-    tx.set(userOrgDoc(db, actor.uid, orgId), { role: "owner", orgName: name, siteCount: 0 });
+    tx.set(userOrgDoc(db, actor.uid, orgId), { role: 'owner', orgName: name, siteCount: 0 });
 
     for (const role of roles) {
       tx.set(rolePermissionsDoc(db, orgId, role), {
@@ -83,8 +88,8 @@ export async function createOrganisation(input: CreateOrganisationInput): Promis
     return {
       result: orgId,
       event: {
-        type: "organisation.created",
-        actor: { kind: "user", id: actor.uid, name: actor.email ?? actor.uid },
+        type: 'organisation.created',
+        actor: { kind: 'user', id: actor.uid, name: actor.email ?? actor.uid },
         payload: { orgId, name },
         description: `${name} created`,
       },

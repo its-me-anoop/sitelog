@@ -22,7 +22,9 @@ export function siteBillingToFirestore(billing: SiteBilling): FirestoreSiteBilli
   return {
     ...billing,
     trialEndsAt: Timestamp.fromDate(billing.trialEndsAt),
-    currentPeriodEnd: billing.currentPeriodEnd ? Timestamp.fromDate(billing.currentPeriodEnd) : null,
+    currentPeriodEnd: billing.currentPeriodEnd
+      ? Timestamp.fromDate(billing.currentPeriodEnd)
+      : null,
   };
 }
 
@@ -106,7 +108,9 @@ export function inviteFromFirestore(data: FirestoreInvite): Invite {
   return { ...data, createdAt: data.createdAt.toDate(), expiresAt: data.expiresAt.toDate() };
 }
 
-export type FirestoreRolePermissions = Omit<RolePermissions, 'updatedAt'> & { updatedAt: Timestamp };
+export type FirestoreRolePermissions = Omit<RolePermissions, 'updatedAt'> & {
+  updatedAt: Timestamp;
+};
 
 export function rolePermissionsToFirestore(rp: RolePermissions): FirestoreRolePermissions {
   return { ...rp, updatedAt: Timestamp.fromDate(rp.updatedAt) };

@@ -1,9 +1,20 @@
-import { NextResponse } from "next/server";
-import { z } from "zod";
-import { FirebaseAdminNotConfiguredError, getAdminAuth, userDoc, userOrgsCollection } from "@sitelog/firebase-adapter";
-import { getCompositionRoot } from "@/lib/composition-root";
-import { clearSessionCookie, getSession, mintSessionCookie, revokeSessions, setSessionCookie } from "@/lib/session";
-import { recordAuthLogin } from "@/lib/audit/record-auth-login";
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import {
+  FirebaseAdminNotConfiguredError,
+  getAdminAuth,
+  userDoc,
+  userOrgsCollection,
+} from '@sitelog/firebase-adapter';
+import { getCompositionRoot } from '@/lib/composition-root';
+import {
+  clearSessionCookie,
+  getSession,
+  mintSessionCookie,
+  revokeSessions,
+  setSessionCookie,
+} from '@/lib/session';
+import { recordAuthLogin } from '@/lib/audit/record-auth-login';
 
 /**
  * ARCHITECTURE.md §5/ADR-6: the only place a `users/{uid}` profile doc is
@@ -17,7 +28,7 @@ const bodySchema = z.object({ idToken: z.string().min(1) });
 export async function POST(request: Request) {
   const body = bodySchema.safeParse(await request.json().catch(() => null));
   if (!body.success) {
-    return NextResponse.json({ error: "invalid_request" }, { status: 400 });
+    return NextResponse.json({ error: 'invalid_request' }, { status: 400 });
   }
 
   let auth;
@@ -25,7 +36,7 @@ export async function POST(request: Request) {
     auth = getAdminAuth();
   } catch (error) {
     if (error instanceof FirebaseAdminNotConfiguredError) {
-      return NextResponse.json({ error: "firebase_not_configured" }, { status: 503 });
+      return NextResponse.json({ error: 'firebase_not_configured' }, { status: 503 });
     }
     throw error;
   }
@@ -33,7 +44,7 @@ export async function POST(request: Request) {
   try {
     decoded = await auth.verifyIdToken(body.data.idToken);
   } catch {
-    return NextResponse.json({ error: "invalid_id_token" }, { status: 401 });
+    return NextResponse.json({ error: 'invalid_id_token' }, { status: 401 });
   }
 
   const { db } = getCompositionRoot();
@@ -41,8 +52,8 @@ export async function POST(request: Request) {
   const profileSnap = await profileRef.get();
   if (!profileSnap.exists) {
     await profileRef.set({
-      email: decoded.email ?? "",
-      displayName: decoded.name ?? "",
+      email: decoded.email ?? '',
+      displayName: decoded.name ?? '',
       emailVerified: decoded.email_verified ?? false,
       createdAt: new Date(),
     });
@@ -61,7 +72,11 @@ export async function POST(request: Request) {
   const orgsSnap = await userOrgsCollection(db, decoded.uid).get();
   await Promise.all(
     orgsSnap.docs.map((orgDoc) =>
-      recordAuthLogin({ orgId: orgDoc.id, uid: decoded.uid, name: decoded.name ?? decoded.email ?? decoded.uid }),
+      recordAuthLogin({
+        orgId: orgDoc.id,
+        uid: decoded.uid,
+        name: decoded.name ?? decoded.email ?? decoded.uid,
+      }),
     ),
   );
 

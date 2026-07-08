@@ -1,8 +1,5 @@
-import "server-only";
-import {
-  WebCryptoHashingAdapter,
-  type Clock,
-} from "@sitelog/core";
+import 'server-only';
+import { WebCryptoHashingAdapter, type Clock } from '@sitelog/core';
 import {
   getAdminFirestore,
   FirestoreOrganisationRepository,
@@ -14,7 +11,7 @@ import {
   FirestoreAuditEventRepository,
   UuidIdGenerator,
   type AuditedTransactionDeps,
-} from "@sitelog/firebase-adapter";
+} from '@sitelog/firebase-adapter';
 
 /**
  * The composition root (ARCHITECTURE.md §2): the only place concrete

@@ -1,6 +1,6 @@
-import { FeatureBlockCorrective } from "@/components/landing/feature-block-corrective";
-import { FeatureBlockList } from "@/components/landing/feature-block-list";
-import { FeatureBlockMonthly } from "@/components/landing/feature-block-monthly";
+import { FeatureBlockCorrective } from '@/components/landing/feature-block-corrective';
+import { FeatureBlockList } from '@/components/landing/feature-block-list';
+import { FeatureBlockMonthly } from '@/components/landing/feature-block-monthly';
 
 /**
  * Features — docs/design/landing-page.md §6.4.

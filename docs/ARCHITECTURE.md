@@ -179,12 +179,12 @@ is enough for two packages and one app.
 Allowed imports (enforced by `eslint-plugin-boundaries` + package.json
 `dependencies`, checked in CI):
 
-| Package | May import | Must never import |
-|---|---|---|
-| `@sitelog/core` | Node/browser standard APIs, `zod` | `firebase-admin`, `firebase`, `next`, `react`, anything from `apps/web` or `firebase-adapter` |
-| `@sitelog/firebase-adapter` | `@sitelog/core`, `firebase-admin` | `next`, `react`, `apps/web` |
-| `apps/web` server code (`actions/`, `lib/`, route handlers) | `@sitelog/core`, `@sitelog/firebase-adapter` | — |
-| `apps/web` client components (`"use client"`) | `@sitelog/core` (pure policy/types only, for optimistic UI hints), browser Firebase client SDK (auth only) | `@sitelog/firebase-adapter` (guarded with the `server-only` package so an accidental client import fails the build) |
+| Package                                                     | May import                                                                                                 | Must never import                                                                                                   |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `@sitelog/core`                                             | Node/browser standard APIs, `zod`                                                                          | `firebase-admin`, `firebase`, `next`, `react`, anything from `apps/web` or `firebase-adapter`                       |
+| `@sitelog/firebase-adapter`                                 | `@sitelog/core`, `firebase-admin`                                                                          | `next`, `react`, `apps/web`                                                                                         |
+| `apps/web` server code (`actions/`, `lib/`, route handlers) | `@sitelog/core`, `@sitelog/firebase-adapter`                                                               | —                                                                                                                   |
+| `apps/web` client components (`"use client"`)               | `@sitelog/core` (pure policy/types only, for optimistic UI hints), browser Firebase client SDK (auth only) | `@sitelog/firebase-adapter` (guarded with the `server-only` package so an accidental client import fails the build) |
 
 Rationale (Dependency Inversion Principle): `@sitelog/core` defines the
 repository and service **interfaces** (ports). `@sitelog/firebase-adapter`
@@ -210,13 +210,13 @@ boundary instead of a convention.
 
 ## 3. SOLID mapping
 
-| Principle | Where it shows up |
-|---|---|
-| **SRP** | `Site`, `Organisation`, `Membership` are separate domain modules, each with one reason to change. Audit sequencing/hashing lives in `audit/hash-chain.ts`, entirely separate from the entities it describes. The invite lifecycle is its own `Invite` type/repository rather than being folded into `Membership` (an invite has no `userId` yet; conflating them would give `Membership` two reasons to change). |
-| **OCP** | `PermissionKey` is an open union; new keys (M2: `packs.export` already listed, future ones) are added without touching `can()`. New audit event types are added to a discriminated union without changing `hash-chain.ts`, which only operates on canonical bytes. New repository adapters can be added without changing core. |
-| **LSP** | Every `*Repository` interface has two implementations in M1 (Firestore, in-memory fake) that must pass the same contract test suite — this is exactly what LSP requires and it's checked by CI, not just asserted. |
-| **ISP** | Repositories are split per aggregate (`SiteRepository`, `MembershipRepository`, ...) rather than one fat `Datastore` interface, so a use case (e.g. `createSite`) only depends on the two or three ports it actually needs. `NotificationDispatcher` is a single-method interface, not bundled with unrelated concerns. |
-| **DIP** | Use cases (server actions) depend on core's port interfaces, not on `firebase-adapter` or `firestore` types directly — enforced by the import boundary in §2. The permission policy module is injected with a `RolePermissionsMatrix` value rather than reaching into Firestore itself, so it is usable, unmodified, in the browser for optimistic UI. |
+| Principle | Where it shows up                                                                                                                                                                                                                                                                                                                                                                                                |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **SRP**   | `Site`, `Organisation`, `Membership` are separate domain modules, each with one reason to change. Audit sequencing/hashing lives in `audit/hash-chain.ts`, entirely separate from the entities it describes. The invite lifecycle is its own `Invite` type/repository rather than being folded into `Membership` (an invite has no `userId` yet; conflating them would give `Membership` two reasons to change). |
+| **OCP**   | `PermissionKey` is an open union; new keys (M2: `packs.export` already listed, future ones) are added without touching `can()`. New audit event types are added to a discriminated union without changing `hash-chain.ts`, which only operates on canonical bytes. New repository adapters can be added without changing core.                                                                                   |
+| **LSP**   | Every `*Repository` interface has two implementations in M1 (Firestore, in-memory fake) that must pass the same contract test suite — this is exactly what LSP requires and it's checked by CI, not just asserted.                                                                                                                                                                                               |
+| **ISP**   | Repositories are split per aggregate (`SiteRepository`, `MembershipRepository`, ...) rather than one fat `Datastore` interface, so a use case (e.g. `createSite`) only depends on the two or three ports it actually needs. `NotificationDispatcher` is a single-method interface, not bundled with unrelated concerns.                                                                                          |
+| **DIP**   | Use cases (server actions) depend on core's port interfaces, not on `firebase-adapter` or `firestore` types directly — enforced by the import boundary in §2. The permission policy module is injected with a `RolePermissionsMatrix` value rather than reaching into Firestore itself, so it is usable, unmodified, in the browser for optimistic UI.                                                           |
 
 ---
 
@@ -321,10 +321,11 @@ data model is additive, not a migration):
 both enabled from launch per ORG-1.
 
 **Signup flow.**
+
 1. Client SDK `createUserWithEmailAndPassword`, then `sendEmailVerification`.
 2. A Route Handler (`/api/auth/session`, called right after sign-in) verifies
    the fresh ID token via Admin SDK and upserts `users/{uid}` — this is the
-   *only* place a user profile doc is created, avoiding the need for a
+   _only_ place a user profile doc is created, avoiding the need for a
    Cloud Functions `onCreate` auth trigger in M1 (ADR-6).
 3. Organisation creation (`createOrganisation` server action) is blocked
    until `emailVerified === true` on the decoded token; magic-link sign-in
@@ -356,7 +357,7 @@ unattended tab past that 1-hour idle cutoff stops refreshing and the cookie
 simply lapses at its 12h mark, redirecting to `/login` on the next request
 (security audit finding H1: a walked-away session on a shared workstation
 must not be able to keep itself alive indefinitely by virtue of a
-background timer alone). `proxy.ts` itself only gates on cookie *presence*
+background timer alone). `proxy.ts` itself only gates on cookie _presence_
 — an absent cookie redirects to `/login` — and remains a courtesy layer;
 every server action and page still calls `getSession()`/`authorize()` as
 the actual enforcement point. This is still a pragmatic approximation of
@@ -372,7 +373,7 @@ Owner removes a member's access.
 **Org context in the URL, not the session.** A user may belong to more than
 one organisation, so "current org" is a route segment
 (`/org/[orgId]/...`), never implicit session state. Every server action
-receives `orgId` explicitly and re-derives the actor's role for *that* org
+receives `orgId` explicitly and re-derives the actor's role for _that_ org
 from `organisations/{orgId}/members/{uid}` (or its mirror at
 `users/{uid}/orgs/{orgId}`) — it is never assumed from a previous request.
 
@@ -447,7 +448,7 @@ listeners, so there is a single, consistent enforcement point. Firestore
 Security Rules are still written and covered by emulator tests in CI
 (NFR-5) as defense-in-depth and because M2 dashboards are expected to use
 realtime listeners directly from the browser — at that point rules become
-the *only* enforcement layer for those reads, so they must already be
+the _only_ enforcement layer for those reads, so they must already be
 correct and tested. Rules read the same `rolePermissions` documents the
 server reads (§7), so there is one source of truth, not two hand-maintained
 copies that can drift.
@@ -456,7 +457,7 @@ copies that can drift.
 
 Firestore's `FieldValue.serverTimestamp()` is a write-time sentinel: its
 resolved value isn't known until the transaction commits, so it cannot be
-included in the canonical JSON that gets hashed *before* the write.
+included in the canonical JSON that gets hashed _before_ the write.
 
 **Resolution:** the audit event's `timestamp` is **not** a Firestore
 `serverTimestamp()` sentinel. It is `new Date()`, captured at the top of the
@@ -466,7 +467,7 @@ runtime (a Vercel Node.js serverless function using the Admin SDK — never
 the browser, never a value the client can influence). That single `Date`
 instance is used for both (a) the ISO-8601 string folded into the canonical
 JSON that gets hashed, and (b) the `Timestamp.fromDate(...)` value stored in
-the same document, so the two never disagree. This *is* a server timestamp
+the same document, so the two never disagree. This _is_ a server timestamp
 per LOG-3/LOG-6 — it is simply generated by our own trusted server clock
 rather than Firestore's internal commit clock. Other, non-hashed fields
 (e.g. `createdAt` on `Organisation`) are free to keep using
@@ -497,7 +498,7 @@ export interface HashingPort {
 **Adapter:** `core/adapters/web-crypto-hashing.adapter.ts` implements this
 using `globalThis.crypto.subtle.digest("SHA-256", ...)`. This is a single
 adapter, not one per runtime — Node 20+ exposes the Web Crypto API as a
-global, identically to browsers, so the *same* implementation runs in
+global, identically to browsers, so the _same_ implementation runs in
 server actions, in the Firestore emulator test process, and (for future
 client-side "preview my hash before I submit" affordances, not needed in
 M1) in the browser. It has no Node-specific or Firebase import, so it
@@ -568,17 +569,33 @@ matrix — see below). RBAC-2's launch key set:
 
 ```ts
 export type PermissionKey =
-  | "dashboard.view" | "checks.log" | "checks.amend" | "schedules.manage"
-  | "history.view" | "packs.export" | "team.view" | "team.manage"
-  | "permissions.manage" | "sites.manage";
+  | 'dashboard.view'
+  | 'checks.log'
+  | 'checks.amend'
+  | 'schedules.manage'
+  | 'history.view'
+  | 'packs.export'
+  | 'team.view'
+  | 'team.manage'
+  | 'permissions.manage'
+  | 'sites.manage';
 
-export type Role = "owner" | "manager" | "staff" | "auditor";
+export type Role = 'owner' | 'manager' | 'staff' | 'auditor';
 
-export const DEFAULT_ROLE_PERMISSIONS: Record<Exclude<Role, "owner">, PermissionKey[]> = {
-  manager: ["dashboard.view","checks.log","checks.amend","schedules.manage",
-            "history.view","packs.export","team.view","team.manage","sites.manage"],
-  staff:   ["dashboard.view","checks.log"],
-  auditor: ["dashboard.view","history.view"],
+export const DEFAULT_ROLE_PERMISSIONS: Record<Exclude<Role, 'owner'>, PermissionKey[]> = {
+  manager: [
+    'dashboard.view',
+    'checks.log',
+    'checks.amend',
+    'schedules.manage',
+    'history.view',
+    'packs.export',
+    'team.view',
+    'team.manage',
+    'sites.manage',
+  ],
+  staff: ['dashboard.view', 'checks.log'],
+  auditor: ['dashboard.view', 'history.view'],
 };
 ```
 
@@ -591,26 +608,30 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<Exclude<Role, "owner">, Permission
 
 ```ts
 export function can(
-  ctx: { role: Role; matrix: Record<Exclude<Role,"owner">, PermissionKey[]>; billingStatus: BillingStatus },
+  ctx: {
+    role: Role;
+    matrix: Record<Exclude<Role, 'owner'>, PermissionKey[]>;
+    billingStatus: BillingStatus;
+  },
   key: PermissionKey,
 ): boolean {
   if (isReadOnlyBilling(ctx.billingStatus) && !READ_ONLY_ALLOWED.has(key)) return false;
-  if (ctx.role === "owner") return true;                 // never reducible, prevents lockout (RBAC-3)
+  if (ctx.role === 'owner') return true; // never reducible, prevents lockout (RBAC-3)
   return (ctx.matrix[ctx.role] ?? DEFAULT_ROLE_PERMISSIONS[ctx.role]).includes(key);
 }
 ```
 
-**One source of truth, not a duplicated copy.** The *evaluation function*
+**One source of truth, not a duplicated copy.** The _evaluation function_
 (`can`) is a pure, hand-written module — small enough to also hand-port to
 rules language directly (it is a single array-membership check plus an
-owner short-circuit). But the *data* it evaluates against —
+owner short-circuit). But the _data_ it evaluates against —
 `organisations/{orgId}/rolePermissions/{role}` — is the **same Firestore
 document** read by both the server action (via `RolePermissionsRepository`)
 and by Firestore rules (via `get()`), seeded from
 `DEFAULT_ROLE_PERMISSIONS` at org-creation time and mutated only through
 `updateRolePermissions` (which itself writes a `permission.changed` audit
 event in the same transaction, per RBAC-3). There is exactly one place the
-matrix is stored; the two code paths that *read* it are kept in sync by a
+matrix is stored; the two code paths that _read_ it are kept in sync by a
 shared emulator-rules test that asserts, for every `(role, key)` pair, that
 `can()`'s answer matches what a rules-gated write actually allows.
 
@@ -638,18 +659,18 @@ of fixing billing).
   with no cross-site reasoning required.
 - **True no-card trial.** No Stripe object is created at site-creation time.
   `site.billing = { status: "trialing", trialEndsAt: now + 30d,
-  stripeCustomerId: null, stripeSubscriptionId: null }`. Nothing is charged
+stripeCustomerId: null, stripeSubscriptionId: null }`. Nothing is charged
   and no card is collected during this period, satisfying BIL-1 exactly.
 - **Starting to pay mid-trial.** When the Owner opens billing and completes
   Stripe Checkout (`mode: "subscription"`), we pass Stripe's own
-  `subscription_data.trial_end` as the *original* `trialEndsAt` (not "now"),
+  `subscription_data.trial_end` as the _original_ `trialEndsAt` (not "now"),
   so a card added on day 10 doesn't get charged until day 30 — the
   customer's 30-day promise is honoured exactly once, by Stripe, instead of
   being re-implemented as two separate trial concepts.
 - **Trial expiry → read-only.** Checked lazily, as designed. As built, this
   is a dedicated port + pure function rather than an inline `authorize()`
   read: `SiteBillingRepository` (`packages/core/src/ports/repositories/
-  site-billing-repository.ts`) loads the site's raw `SiteBilling`, and
+site-billing-repository.ts`) loads the site's raw `SiteBilling`, and
   `resolveEffectiveBillingStatus(billing, now)`
   (`packages/core/src/domain/site-billing.ts`) — a pure core function, unit
   tested on its own — collapses it to `"trial_expired"` if `trialEndsAt` has
@@ -679,14 +700,14 @@ of fixing billing).
 
 ## 10. Testing architecture
 
-| Layer | Tool | What it covers |
-|---|---|---|
-| `@sitelog/core` | Vitest | Canonical JSON, hash chain construction/verification, permission policy (`can()` truth table), domain factory functions. Pure, no I/O, no mocks needed. |
-| `apps/web` (`src/lib/bank-holidays.ts`) | Vitest | The England & Wales bank holiday dataset — reference data, not a core concern; see §12. |
-| `@sitelog/firebase-adapter` | Vitest + Firestore emulator | Contract tests: identical spec files run against `core/testing`'s in-memory fakes and against the emulator-backed adapters, asserting both satisfy the same repository interface (LSP, see §3). |
-| `apps/web` server actions | Vitest | Each action tested with `core/testing`'s in-memory repositories and a fixed clock/hash adapter injected via the composition root — permission-denied paths, transactional-rollback-on-failure paths, and the happy path, all without touching Firestore. |
-| `firebase/` rules | `@firebase/rules-unit-testing`, run via `firebase emulators:exec` in CI | Org isolation (a member of org A can never read/write org B's documents), audit collection is server-write-only from the client SDK's perspective, `rolePermissions` lookups match `can()`'s truth table (the shared fixture mentioned in §8). |
-| `apps/web/e2e` | Playwright | **Configured, not populated in M1** — `playwright.config.ts` present, CI runs it as a no-op smoke placeholder so the pipeline stage exists before F1–F6 specs land in M2/M3. |
+| Layer                                   | Tool                                                                    | What it covers                                                                                                                                                                                                                                           |
+| --------------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@sitelog/core`                         | Vitest                                                                  | Canonical JSON, hash chain construction/verification, permission policy (`can()` truth table), domain factory functions. Pure, no I/O, no mocks needed.                                                                                                  |
+| `apps/web` (`src/lib/bank-holidays.ts`) | Vitest                                                                  | The England & Wales bank holiday dataset — reference data, not a core concern; see §12.                                                                                                                                                                  |
+| `@sitelog/firebase-adapter`             | Vitest + Firestore emulator                                             | Contract tests: identical spec files run against `core/testing`'s in-memory fakes and against the emulator-backed adapters, asserting both satisfy the same repository interface (LSP, see §3).                                                          |
+| `apps/web` server actions               | Vitest                                                                  | Each action tested with `core/testing`'s in-memory repositories and a fixed clock/hash adapter injected via the composition root — permission-denied paths, transactional-rollback-on-failure paths, and the happy path, all without touching Firestore. |
+| `firebase/` rules                       | `@firebase/rules-unit-testing`, run via `firebase emulators:exec` in CI | Org isolation (a member of org A can never read/write org B's documents), audit collection is server-write-only from the client SDK's perspective, `rolePermissions` lookups match `can()`'s truth table (the shared fixture mentioned in §8).           |
+| `apps/web/e2e`                          | Playwright                                                              | **Configured, not populated in M1** — `playwright.config.ts` present, CI runs it as a no-op smoke placeholder so the pipeline stage exists before F1–F6 specs land in M2/M3.                                                                             |
 
 ---
 

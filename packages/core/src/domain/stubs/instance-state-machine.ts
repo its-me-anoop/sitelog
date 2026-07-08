@@ -6,13 +6,7 @@
  */
 
 export type InstanceState =
-  | 'upcoming'
-  | 'due'
-  | 'overdue'
-  | 'completed'
-  | 'completed_with_exception'
-  | 'missed'
-  | 'waived';
+  'upcoming' | 'due' | 'overdue' | 'completed' | 'completed_with_exception' | 'missed' | 'waived';
 
 export type InstanceStateTransitionEvent =
   | { kind: 'becameDue' }

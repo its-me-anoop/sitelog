@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { useRouter } from "next/navigation";
-import { SiteForm } from "@/components/sites/site-form";
-import { createSite } from "@/actions/sites/createSite";
+import { useRouter } from 'next/navigation';
+import { SiteForm } from '@/components/sites/site-form';
+import { createSite } from '@/actions/sites/createSite';
 
 export function NewSiteForm({ orgId }: { orgId: string }) {
   const router = useRouter();

@@ -15,7 +15,7 @@ concurrency:
 env:
   # Bump deliberately, in lockstep with the "engines"/packageManager fields —
   # never let CI silently drift onto a newer Node than what's pinned locally.
-  NODE_VERSION: "24"
+  NODE_VERSION: '24'
 
 jobs:
   static-checks:
@@ -86,7 +86,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: '21'
 
       # Pinned to the current major only — firebase-tools has no lockfile of
       # its own, so an unpinned `npx firebase-tools` would let CI drift onto

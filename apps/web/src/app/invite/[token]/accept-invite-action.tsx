@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { acceptInvite } from "@/actions/membership/acceptInvite";
-import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { acceptInvite } from '@/actions/membership/acceptInvite';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 export function AcceptInviteAction({ token, orgId }: { token: string; orgId: string }) {
   const router = useRouter();
@@ -32,7 +32,7 @@ export function AcceptInviteAction({ token, orgId }: { token: string; orgId: str
         </Alert>
       ) : null}
       <Button onClick={handleAccept} disabled={submitting}>
-        {submitting ? "Joining…" : "Accept invite"}
+        {submitting ? 'Joining…' : 'Accept invite'}
       </Button>
     </div>
   );

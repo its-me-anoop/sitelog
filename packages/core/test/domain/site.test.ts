@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { createSite, DEFAULT_TIMEZONE, DEFAULT_WORKING_DAYS, isValidWorkingDays } from '../../src/domain/site.js';
+import {
+  createSite,
+  DEFAULT_TIMEZONE,
+  DEFAULT_WORKING_DAYS,
+  isValidWorkingDays,
+} from '../../src/domain/site.js';
 
 describe('isValidWorkingDays', () => {
   it('accepts the default Monday-Friday set', () => {
@@ -30,9 +35,12 @@ describe('isValidWorkingDays', () => {
 
   it('accepts any non-empty, duplicate-free subset of 1..7 (property-based)', () => {
     fc.assert(
-      fc.property(fc.uniqueArray(fc.integer({ min: 1, max: 7 }), { minLength: 1, maxLength: 7 }), (days) => {
-        expect(isValidWorkingDays(days)).toBe(true);
-      }),
+      fc.property(
+        fc.uniqueArray(fc.integer({ min: 1, max: 7 }), { minLength: 1, maxLength: 7 }),
+        (days) => {
+          expect(isValidWorkingDays(days)).toBe(true);
+        },
+      ),
     );
   });
 });

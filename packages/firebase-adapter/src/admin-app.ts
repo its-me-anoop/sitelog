@@ -37,9 +37,9 @@ function isEmulatorMode(): boolean {
 function isConfigured(): boolean {
   return Boolean(
     process.env.FIREBASE_SERVICE_ACCOUNT ||
-      process.env.GOOGLE_APPLICATION_CREDENTIALS ||
-      isEmulatorMode() ||
-      (process.env.FIREBASE_PROJECT_ID ?? process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID),
+    process.env.GOOGLE_APPLICATION_CREDENTIALS ||
+    isEmulatorMode() ||
+    (process.env.FIREBASE_PROJECT_ID ?? process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID),
   );
 }
 
@@ -65,7 +65,7 @@ export function getAdminApp(): App {
     return app;
   }
 
-  const projectId = (process.env.FIREBASE_PROJECT_ID ?? process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID);
+  const projectId = process.env.FIREBASE_PROJECT_ID ?? process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
 
   if (isEmulatorMode()) {
     app = initializeApp({ projectId: projectId ?? 'sitelog-emulator' });

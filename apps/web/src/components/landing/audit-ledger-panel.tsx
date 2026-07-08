@@ -8,25 +8,25 @@ type LedgerRow = {
 
 const LEDGER_ROWS: LedgerRow[] = [
   {
-    sequence: "#0842",
-    timestamp: "08 Jul 2026 09:14:02",
-    event: "Legionella outlet temps — completed",
-    author: "Tom W.",
-    hash: "a3f9…",
+    sequence: '#0842',
+    timestamp: '08 Jul 2026 09:14:02',
+    event: 'Legionella outlet temps — completed',
+    author: 'Tom W.',
+    hash: 'a3f9…',
   },
   {
-    sequence: "#0841",
-    timestamp: "07 Jul 2026 18:02:11",
-    event: "Fridge check — completed",
-    author: "Priya K.",
-    hash: "71c2…",
+    sequence: '#0841',
+    timestamp: '07 Jul 2026 18:02:11',
+    event: 'Fridge check — completed',
+    author: 'Priya K.',
+    hash: '71c2…',
   },
   {
-    sequence: "#0840",
-    timestamp: "07 Jul 2026 09:00:00",
-    event: "Fire alarm weekly — missed (system)",
-    author: "—",
-    hash: "0e4d…",
+    sequence: '#0840',
+    timestamp: '07 Jul 2026 09:00:00',
+    event: 'Fire alarm weekly — missed (system)',
+    author: '—',
+    hash: '0e4d…',
   },
 ];
 
@@ -38,10 +38,7 @@ const LEDGER_ROWS: LedgerRow[] = [
  */
 export function AuditLedgerPanel() {
   return (
-    <div
-      aria-hidden="true"
-      className="rounded-lg border border-border bg-surface p-6"
-    >
+    <div aria-hidden="true" className="rounded-lg border border-border bg-surface p-6">
       <ul className="flex flex-col gap-4">
         {LEDGER_ROWS.map((row, index) => (
           <li

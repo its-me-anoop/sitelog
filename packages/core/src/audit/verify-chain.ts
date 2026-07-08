@@ -22,7 +22,10 @@ export type ChainVerificationResult = { intact: true } | { intact: false; broken
  * deletion it's the seq of the missing link; for a reorder it's the seq at
  * which the array's actual order first diverges from the expected order.
  */
-export async function verifyChain(hashing: HashingPort, events: readonly AuditEvent[]): Promise<ChainVerificationResult> {
+export async function verifyChain(
+  hashing: HashingPort,
+  events: readonly AuditEvent[],
+): Promise<ChainVerificationResult> {
   let expectedSeq = 1;
   let expectedPrevHash: string | null = null;
 

@@ -78,6 +78,7 @@ No Firebase project exists for this repo yet. You need to create one.
    - save the file locally and point `GOOGLE_APPLICATION_CREDENTIALS` at its absolute path.
 
    Set one or the other, not both.
+
 7. **Point the CLI at your project**: `cp .firebaserc.example .firebaserc` and replace `YOUR_FIREBASE_PROJECT_ID` with your real project ID. `.firebaserc` is gitignored — every developer sets their own.
 8. **Deploy security rules**: `firebase deploy --only firestore` (from the repo root — `firebase.json` and `firestore.rules` live there, not under a `firebase/` subdirectory).
 
@@ -126,36 +127,36 @@ Run from the repo root; when prompted for the project's root directory, set it t
 
 All variables are documented with setup context in `apps/web/.env.example`. Copy it to `apps/web/.env.local` and fill in real values.
 
-| Variable | Purpose |
-|---|---|
-| `NEXT_PUBLIC_FIREBASE_API_KEY` | Firebase client SDK config (browser-safe) |
-| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Firebase client SDK config (browser-safe) |
-| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Firebase client SDK config (browser-safe) |
-| `NEXT_PUBLIC_FIREBASE_APP_ID` | Firebase client SDK config (browser-safe) |
-| `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Firebase client SDK config (browser-safe) |
-| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | Firebase client SDK config (browser-safe) |
-| `FIREBASE_SERVICE_ACCOUNT` | Admin SDK credentials as a single-line JSON blob (server-only) — alternative to `GOOGLE_APPLICATION_CREDENTIALS` |
-| `GOOGLE_APPLICATION_CREDENTIALS` | Absolute path to a service-account JSON file (server-only, local convenience) |
-| `FIRESTORE_EMULATOR_HOST` | Set to `localhost:8080` to target the local Firestore emulator instead of production |
-| `FIREBASE_AUTH_EMULATOR_HOST` | Set to `localhost:9099` to target the local Auth emulator instead of production |
-| `STRIPE_SECRET_KEY` | Stripe API secret key (test mode locally) |
-| `STRIPE_WEBHOOK_SECRET` | Verifies incoming Stripe webhook signatures |
-| `STRIPE_PRICE_ID_MONTHLY` | The £39/month recurring price ID used at checkout |
-| `NEXT_PUBLIC_APP_URL` | Base URL used to build absolute links (magic-link redirects, invite emails) |
+| Variable                                   | Purpose                                                                                                          |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_FIREBASE_API_KEY`             | Firebase client SDK config (browser-safe)                                                                        |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`         | Firebase client SDK config (browser-safe)                                                                        |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID`          | Firebase client SDK config (browser-safe)                                                                        |
+| `NEXT_PUBLIC_FIREBASE_APP_ID`              | Firebase client SDK config (browser-safe)                                                                        |
+| `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Firebase client SDK config (browser-safe)                                                                        |
+| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`      | Firebase client SDK config (browser-safe)                                                                        |
+| `FIREBASE_SERVICE_ACCOUNT`                 | Admin SDK credentials as a single-line JSON blob (server-only) — alternative to `GOOGLE_APPLICATION_CREDENTIALS` |
+| `GOOGLE_APPLICATION_CREDENTIALS`           | Absolute path to a service-account JSON file (server-only, local convenience)                                    |
+| `FIRESTORE_EMULATOR_HOST`                  | Set to `localhost:8080` to target the local Firestore emulator instead of production                             |
+| `FIREBASE_AUTH_EMULATOR_HOST`              | Set to `localhost:9099` to target the local Auth emulator instead of production                                  |
+| `STRIPE_SECRET_KEY`                        | Stripe API secret key (test mode locally)                                                                        |
+| `STRIPE_WEBHOOK_SECRET`                    | Verifies incoming Stripe webhook signatures                                                                      |
+| `STRIPE_PRICE_ID_MONTHLY`                  | The £39/month recurring price ID used at checkout                                                                |
+| `NEXT_PUBLIC_APP_URL`                      | Base URL used to build absolute links (magic-link redirects, invite emails)                                      |
 
 **Security:** secrets live only in `.env.local` (gitignored), Vercel's environment variable store, or a secrets manager for production — never in a committed file. `.gitignore` enforces this (`.env*` is ignored except `.env.example`); the audit trail for what's committed is the repo's own history.
 
 ## Scripts
 
-| Script | Does |
-|---|---|
-| `pnpm dev` | Runs `apps/web` in development mode |
-| `pnpm build` | Builds every package (`pnpm -r build`) |
-| `pnpm test` | Runs unit tests in every package |
-| `pnpm test:rules` | Runs Firestore rules tests for `apps/web` (needs the emulator — see [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)) |
-| `pnpm typecheck` | `tsc --noEmit` across the workspace |
-| `pnpm lint` | ESLint across the workspace |
-| `pnpm format` / `pnpm format:check` | Prettier write / check |
+| Script                              | Does                                                                                                              |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                          | Runs `apps/web` in development mode                                                                               |
+| `pnpm build`                        | Builds every package (`pnpm -r build`)                                                                            |
+| `pnpm test`                         | Runs unit tests in every package                                                                                  |
+| `pnpm test:rules`                   | Runs Firestore rules tests for `apps/web` (needs the emulator — see [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)) |
+| `pnpm typecheck`                    | `tsc --noEmit` across the workspace                                                                               |
+| `pnpm lint`                         | ESLint across the workspace                                                                                       |
+| `pnpm format` / `pnpm format:check` | Prettier write / check                                                                                            |
 
 ## CI
 

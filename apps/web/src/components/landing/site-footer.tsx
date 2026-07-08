@@ -1,9 +1,9 @@
-import Link from "next/link";
+import Link from 'next/link';
 
 const FOOTER_LINKS = [
-  { label: "Privacy", href: "/privacy" },
-  { label: "Terms", href: "/terms" },
-  { label: "Contact", href: "/contact" },
+  { label: 'Privacy', href: '/privacy' },
+  { label: 'Terms', href: '/terms' },
+  { label: 'Contact', href: '/contact' },
 ] as const;
 
 /**
@@ -14,8 +14,7 @@ export function SiteFooter() {
     <footer className="border-t border-border-strong bg-bg-subtle py-16">
       <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-6 md:flex-row md:items-center">
         <p className="text-body-sm text-text-muted">
-          SiteLog, by Flutterly Ltd. Registered in England &amp; Wales.
-          United Kingdom.
+          SiteLog, by Flutterly Ltd. Registered in England &amp; Wales. United Kingdom.
         </p>
 
         <nav aria-label="Legal" className="flex items-center gap-6">

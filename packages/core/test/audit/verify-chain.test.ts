@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { WebCryptoHashingAdapter } from '../../src/adapters/web-crypto-hashing.adapter.js';
-import { appendAuditEvent, type AuditEventInput, type ChainState } from '../../src/audit/hash-chain.js';
+import {
+  appendAuditEvent,
+  type AuditEventInput,
+  type ChainState,
+} from '../../src/audit/hash-chain.js';
 import { verifyChain } from '../../src/audit/verify-chain.js';
 import type { AuditEvent, AuditEventActor, AuditEventType } from '../../src/domain/audit-event.js';
 import type { JsonRecord } from '../../src/audit/canonical-json.js';
@@ -36,7 +40,10 @@ const eventInputArbitrary: fc.Arbitrary<AuditEventInput> = fc.record({
     maxKeys: 4,
   }) as fc.Arbitrary<JsonRecord>,
   timestamp: fc
-    .integer({ min: Date.parse('2020-01-01T00:00:00.000Z'), max: Date.parse('2030-01-01T00:00:00.000Z') })
+    .integer({
+      min: Date.parse('2020-01-01T00:00:00.000Z'),
+      max: Date.parse('2030-01-01T00:00:00.000Z'),
+    })
     .map((ms) => new Date(ms)),
   description: fc.string({ maxLength: 30 }),
 });
@@ -48,26 +55,31 @@ describe('verifyChain', () => {
   });
 
   it('reports intact for a single hand-built genesis event', async () => {
-    const [events] = [await buildChain('site-1', [
-      {
-        type: 'site.created',
-        actor: { kind: 'user', id: 'u1', name: 'Sandra' },
-        payload: { siteName: 'Pembroke Surgery' },
-        timestamp: new Date('2026-07-08T09:14:03.512Z'),
-        description: 'Site created',
-      },
-    ])];
+    const [events] = [
+      await buildChain('site-1', [
+        {
+          type: 'site.created',
+          actor: { kind: 'user', id: 'u1', name: 'Sandra' },
+          payload: { siteName: 'Pembroke Surgery' },
+          timestamp: new Date('2026-07-08T09:14:03.512Z'),
+          description: 'Site created',
+        },
+      ]),
+    ];
 
     expect(await verifyChain(hashing, events)).toEqual({ intact: true });
   });
 
   it('any well-formed event list chains and verifies intact (property-based)', async () => {
     await fc.assert(
-      fc.asyncProperty(fc.array(eventInputArbitrary, { minLength: 1, maxLength: 12 }), async (inputs) => {
-        const events = await buildChain('site-1', inputs);
-        const result = await verifyChain(hashing, events);
-        expect(result).toEqual({ intact: true });
-      }),
+      fc.asyncProperty(
+        fc.array(eventInputArbitrary, { minLength: 1, maxLength: 12 }),
+        async (inputs) => {
+          const events = await buildChain('site-1', inputs);
+          const result = await verifyChain(hashing, events);
+          expect(result).toEqual({ intact: true });
+        },
+      ),
       { numRuns: 30 },
     );
   });
@@ -96,7 +108,7 @@ describe('verifyChain', () => {
     expect(runA.map((e) => e.hash)).toEqual(runB.map((e) => e.hash));
   });
 
-  it('tampering with a payload field of an arbitrary event is detected at exactly that event\'s sequence (property-based)', async () => {
+  it("tampering with a payload field of an arbitrary event is detected at exactly that event's sequence (property-based)", async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.array(eventInputArbitrary, { minLength: 2, maxLength: 8 }),
@@ -117,7 +129,7 @@ describe('verifyChain', () => {
     );
   });
 
-  it('tampering with the actor field of an arbitrary event is detected at exactly that event\'s sequence (property-based)', async () => {
+  it("tampering with the actor field of an arbitrary event is detected at exactly that event's sequence (property-based)", async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.array(eventInputArbitrary, { minLength: 2, maxLength: 8 }),
@@ -126,7 +138,9 @@ describe('verifyChain', () => {
           const events = await buildChain('site-1', inputs);
           const tamperIndex = indexSeed % events.length;
           const tampered = events.map((e, i) =>
-            i === tamperIndex ? { ...e, actor: { ...e.actor, name: `${e.actor.name}-tampered` } } : e,
+            i === tamperIndex
+              ? { ...e, actor: { ...e.actor, name: `${e.actor.name}-tampered` } }
+              : e,
           );
 
           const result = await verifyChain(hashing, tampered);
@@ -138,7 +152,7 @@ describe('verifyChain', () => {
     );
   });
 
-  it('tampering with the type field of an arbitrary event is detected at exactly that event\'s sequence', async () => {
+  it("tampering with the type field of an arbitrary event is detected at exactly that event's sequence", async () => {
     const events = await buildChain('site-1', [
       {
         type: 'site.created',
@@ -161,7 +175,7 @@ describe('verifyChain', () => {
     expect(await verifyChain(hashing, tampered)).toEqual({ intact: false, brokenAtSeq: 2 });
   });
 
-  it('tampering with the timestamp field of an arbitrary event is detected at exactly that event\'s sequence', async () => {
+  it("tampering with the timestamp field of an arbitrary event is detected at exactly that event's sequence", async () => {
     const events = await buildChain('site-1', [
       {
         type: 'site.created',

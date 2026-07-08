@@ -1,6 +1,6 @@
-import "server-only";
-import { runOrgAuditedTransaction } from "@sitelog/firebase-adapter";
-import { getCompositionRoot } from "@/lib/composition-root";
+import 'server-only';
+import { runOrgAuditedTransaction } from '@sitelog/firebase-adapter';
+import { getCompositionRoot } from '@/lib/composition-root';
 
 /**
  * Records `auth.login` (ARCHITECTURE.md §4's launch event-type list) on the
@@ -11,14 +11,18 @@ import { getCompositionRoot } from "@/lib/composition-root";
  * request must be visible, not silently swallowed" without making the
  * user-facing login flow depend on it.
  */
-export async function recordAuthLogin(input: { orgId: string; uid: string; name: string }): Promise<void> {
+export async function recordAuthLogin(input: {
+  orgId: string;
+  uid: string;
+  name: string;
+}): Promise<void> {
   const deps = getCompositionRoot().auditedTransactionDeps;
   try {
     await runOrgAuditedTransaction(deps, input.orgId, async (_tx, _chainState, timestamp) => ({
       result: undefined,
       event: {
-        type: "auth.login",
-        actor: { kind: "user", id: input.uid, name: input.name },
+        type: 'auth.login',
+        actor: { kind: 'user', id: input.uid, name: input.name },
         payload: { uid: input.uid, at: timestamp.toISOString() },
         description: `${input.name} logged in`,
       },

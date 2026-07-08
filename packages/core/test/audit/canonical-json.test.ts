@@ -54,7 +54,7 @@ describe('canonicalJson', () => {
     expect(() => canonicalJson({ a: Number.POSITIVE_INFINITY })).toThrow();
   });
 
-  it('excludes fields not present on the value (whitelisting is the caller\'s job via the input shape)', () => {
+  it("excludes fields not present on the value (whitelisting is the caller's job via the input shape)", () => {
     // canonicalJson itself only sees what it's given; the field whitelist for
     // audit events is enforced by AuditEventCanonicalPayload's type + the
     // buildCanonicalPayload constructor (see hash-chain.test.ts), not here.

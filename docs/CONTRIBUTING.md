@@ -30,7 +30,7 @@ pnpm --filter @sitelog/web test
 
 ### `firestore.rules` changes — emulator tests required
 
-Any change to `firestore.rules` needs a corresponding test run against the emulator, not just a read-through. Rules are the *only* enforcement layer once client-side reads land (M2 dashboards), so an untested rule is a real gap, not a formality.
+Any change to `firestore.rules` needs a corresponding test run against the emulator, not just a read-through. Rules are the _only_ enforcement layer once client-side reads land (M2 dashboards), so an untested rule is a real gap, not a formality.
 
 ```bash
 npx firebase-tools@14 emulators:exec --only firestore --project demo-sitelog \
@@ -53,8 +53,8 @@ It's lint-enforced, not just documented: `packages/core/eslint.config.mjs` has a
 
 These map directly to PRD requirements and are load-bearing for the product's core promise ("the register never lies"). Any change that touches them needs explicit test coverage proving the constraint still holds, not just a passing build.
 
-- **LOG-3 / LOG-6 — append-only, server-set timestamps.** There is no edit and no delete anywhere in the product, including for the Owner. Corrections happen only through amendment (a new entry referencing the original), never in place. Timestamps used in hashed audit content are `new Date()` captured server-side inside the trusted transaction context — never a client-supplied value, never `FieldValue.serverTimestamp()` directly (its value isn't resolved until commit, so it can't be part of the canonical JSON that gets hashed *before* the write — see [docs/ARCHITECTURE.md](ARCHITECTURE.md) §6 for the full resolution).
-- **AUD-4 — audit events are server-write-only, same transaction as the state change.** Clients can never write to an audit collection, under any role — this is enforced in `firestore.rules` unconditionally, not gated by permission. Every mutation writes its audit event inside the *same* Firestore transaction as the state change it describes; if the audit write fails, the whole transaction aborts and nothing is committed. Don't write a state change and its audit event in two separate transactions or two separate calls, even if it looks harmless for a given change — this is the property that makes the hash chain trustworthy.
+- **LOG-3 / LOG-6 — append-only, server-set timestamps.** There is no edit and no delete anywhere in the product, including for the Owner. Corrections happen only through amendment (a new entry referencing the original), never in place. Timestamps used in hashed audit content are `new Date()` captured server-side inside the trusted transaction context — never a client-supplied value, never `FieldValue.serverTimestamp()` directly (its value isn't resolved until commit, so it can't be part of the canonical JSON that gets hashed _before_ the write — see [docs/ARCHITECTURE.md](ARCHITECTURE.md) §6 for the full resolution).
+- **AUD-4 — audit events are server-write-only, same transaction as the state change.** Clients can never write to an audit collection, under any role — this is enforced in `firestore.rules` unconditionally, not gated by permission. Every mutation writes its audit event inside the _same_ Firestore transaction as the state change it describes; if the audit write fails, the whole transaction aborts and nothing is committed. Don't write a state change and its audit event in two separate transactions or two separate calls, even if it looks harmless for a given change — this is the property that makes the hash chain trustworthy.
 
 ## Pull request expectations
 

@@ -1,4 +1,4 @@
-import type { Invite } from "@sitelog/core";
+import type { Invite } from '@sitelog/core';
 
 /** Kept as its own tiny helper (rather than inline `Date.now()` in a
  * component body) so the impure clock read happens in a plain function,

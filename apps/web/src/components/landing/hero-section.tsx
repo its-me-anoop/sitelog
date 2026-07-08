@@ -1,7 +1,7 @@
-import Link from "next/link";
+import Link from 'next/link';
 
-import { SIGNUP_HREF, TRIAL_DAYS } from "@/lib/pricing";
-import { AuditLedgerPanel } from "@/components/landing/audit-ledger-panel";
+import { SIGNUP_HREF, TRIAL_DAYS } from '@/lib/pricing';
+import { AuditLedgerPanel } from '@/components/landing/audit-ledger-panel';
 
 /**
  * Hero — docs/design/landing-page.md §6.2.
@@ -21,10 +21,9 @@ export function HeroSection() {
           </h1>
 
           <p className="mt-6 max-w-[60ch] text-lead text-text-secondary">
-            SiteLog replaces the paper logbook. Every check is timestamped by
-            the server the moment it&apos;s saved, nothing can be backdated,
-            and a missed check stays a missed check — permanently, visibly,
-            on the record.
+            SiteLog replaces the paper logbook. Every check is timestamped by the server the moment
+            it&apos;s saved, nothing can be backdated, and a missed check stays a missed check —
+            permanently, visibly, on the record.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -43,8 +42,7 @@ export function HeroSection() {
           </div>
 
           <p className="mt-6 text-body-sm text-text-muted">
-            No card required · No patient data, ever · Built and hosted in
-            the UK
+            No card required · No patient data, ever · Built and hosted in the UK
           </p>
         </div>
 

@@ -15,7 +15,11 @@ export class FirestoreInviteRepository implements InviteRepository {
   }
 
   async getByToken(token: string): Promise<Invite | null> {
-    const snap = await this.db.collectionGroup('invites').where('token', '==', token).limit(1).get();
+    const snap = await this.db
+      .collectionGroup('invites')
+      .where('token', '==', token)
+      .limit(1)
+      .get();
     const doc = snap.docs[0];
     if (!doc) {
       return null;

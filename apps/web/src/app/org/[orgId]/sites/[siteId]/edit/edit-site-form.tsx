@@ -1,11 +1,19 @@
-"use client";
+'use client';
 
-import { useRouter } from "next/navigation";
-import type { Site } from "@sitelog/core";
-import { SiteForm } from "@/components/sites/site-form";
-import { updateSite } from "@/actions/sites/updateSite";
+import { useRouter } from 'next/navigation';
+import type { Site } from '@sitelog/core';
+import { SiteForm } from '@/components/sites/site-form';
+import { updateSite } from '@/actions/sites/updateSite';
 
-export function EditSiteForm({ orgId, siteId, site }: { orgId: string; siteId: string; site: Site }) {
+export function EditSiteForm({
+  orgId,
+  siteId,
+  site,
+}: {
+  orgId: string;
+  siteId: string;
+  site: Site;
+}) {
   const router = useRouter();
   return (
     <SiteForm
@@ -14,7 +22,7 @@ export function EditSiteForm({ orgId, siteId, site }: { orgId: string; siteId: s
         name: site.name,
         address: {
           line1: site.address.line1,
-          line2: site.address.line2 ?? "",
+          line2: site.address.line2 ?? '',
           city: site.address.city,
           postcode: site.address.postcode,
           country: site.address.country,

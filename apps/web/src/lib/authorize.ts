@@ -1,4 +1,4 @@
-import "server-only";
+import 'server-only';
 import {
   can,
   resolveEffectiveBillingStatus,
@@ -7,9 +7,9 @@ import {
   type PermissionKey,
   type Role,
   type RolePermissionsMatrix,
-} from "@sitelog/core";
-import { getCompositionRoot } from "./composition-root";
-import { getSession, type Actor } from "./session";
+} from '@sitelog/core';
+import { getCompositionRoot } from './composition-root';
+import { getSession, type Actor } from './session';
 
 /**
  * The single authoritative permission check for every server action and
@@ -21,9 +21,9 @@ import { getSession, type Actor } from "./session";
 
 export type AuthorizeResult =
   | { allowed: true; actor: Actor; role: Role }
-  | { allowed: false; reason: "unauthenticated" }
-  | { allowed: false; reason: "no-membership" }
-  | { allowed: false; reason: "forbidden" };
+  | { allowed: false; reason: 'unauthenticated' }
+  | { allowed: false; reason: 'no-membership' }
+  | { allowed: false; reason: 'forbidden' };
 
 export interface AuthorizeOptions {
   /**
@@ -55,13 +55,13 @@ export async function authorize(
 ): Promise<AuthorizeResult> {
   const actor = await getSession();
   if (!actor) {
-    return { allowed: false, reason: "unauthenticated" };
+    return { allowed: false, reason: 'unauthenticated' };
   }
 
   const { memberships } = getCompositionRoot();
   const membership = await memberships.getByUser(orgId, actor.uid);
   if (!membership) {
-    return { allowed: false, reason: "no-membership" };
+    return { allowed: false, reason: 'no-membership' };
   }
 
   const [matrix, billingStatus] = await Promise.all([
@@ -70,7 +70,7 @@ export async function authorize(
   ]);
   const allowed = can({ role: membership.role, matrix, billingStatus }, permission);
   if (!allowed) {
-    return { allowed: false, reason: "forbidden" };
+    return { allowed: false, reason: 'forbidden' };
   }
   return { allowed: true, actor, role: membership.role };
 }
@@ -82,14 +82,17 @@ export async function authorize(
  * `updateSite.ts`) both resolve to `"active"`, i.e. non-restrictive: the
  * absence of a specific site is never itself a reason to deny.
  */
-async function resolveSiteBillingStatus(orgId: string, siteId: string | undefined): Promise<BillingStatus> {
+async function resolveSiteBillingStatus(
+  orgId: string,
+  siteId: string | undefined,
+): Promise<BillingStatus> {
   if (!siteId) {
-    return "active";
+    return 'active';
   }
   const { siteBilling } = getCompositionRoot();
   const billing = await siteBilling.getBilling(orgId, siteId);
   if (!billing) {
-    return "active";
+    return 'active';
   }
   return resolveEffectiveBillingStatus(billing, new Date());
 }
@@ -101,7 +104,7 @@ async function resolveSiteBillingStatus(orgId: string, siteId: string | undefine
  * resolves sensibly. */
 async function loadRolePermissionsMatrix(orgId: string): Promise<RolePermissionsMatrix> {
   const { rolePermissions } = getCompositionRoot();
-  const roles: Exclude<Role, "owner">[] = ["manager", "staff", "auditor"];
+  const roles: Exclude<Role, 'owner'>[] = ['manager', 'staff', 'auditor'];
   const entries = await Promise.all(
     roles.map(async (role) => {
       const stored = await rolePermissions.getByRole(orgId, role);

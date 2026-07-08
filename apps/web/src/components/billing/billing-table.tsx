@@ -1,13 +1,20 @@
-"use client";
+'use client';
 
-import { useState, useTransition } from "react";
-import type { BillingStatus } from "@sitelog/core";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { billingStatusBadgeVariant, billingStatusLabel } from "@/lib/billing-status-display";
-import { startCheckout } from "@/actions/billing/startCheckout";
+import { useState, useTransition } from 'react';
+import type { BillingStatus } from '@sitelog/core';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { billingStatusBadgeVariant, billingStatusLabel } from '@/lib/billing-status-display';
+import { startCheckout } from '@/actions/billing/startCheckout';
 
 export interface BillingSiteRow {
   siteId: string;
@@ -74,9 +81,9 @@ export function BillingTable({
                     <Badge variant={billingStatusBadgeVariant(row.effectiveStatus)}>
                       {billingStatusLabel(row.effectiveStatus)}
                     </Badge>
-                    {row.effectiveStatus === "trialing" && row.trialDaysLeft !== null ? (
+                    {row.effectiveStatus === 'trialing' && row.trialDaysLeft !== null ? (
                       <span className="text-xs text-text-secondary">
-                        {row.trialDaysLeft} day{row.trialDaysLeft === 1 ? "" : "s"} left
+                        {row.trialDaysLeft} day{row.trialDaysLeft === 1 ? '' : 's'} left
                       </span>
                     ) : null}
                   </div>
@@ -88,7 +95,7 @@ export function BillingTable({
                       disabled={!stripeConfigured || (pending && checkingOutSiteId === row.siteId)}
                       onClick={() => handleSubscribe(row.siteId)}
                     >
-                      {pending && checkingOutSiteId === row.siteId ? "Redirecting…" : "Subscribe"}
+                      {pending && checkingOutSiteId === row.siteId ? 'Redirecting…' : 'Subscribe'}
                     </Button>
                   ) : (
                     <span className="text-xs text-text-secondary">Subscribed</span>

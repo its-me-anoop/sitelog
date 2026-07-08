@@ -23,5 +23,10 @@ export interface AuditEventRepository {
    * happen in the same transaction as the state change the event describes). */
   append(orgId: string, siteId: string, event: AuditEvent, nextState: ChainState): Promise<void>;
 
-  listBySeqRange(orgId: string, siteId: string, fromSeq: number, toSeq: number): Promise<AuditEvent[]>;
+  listBySeqRange(
+    orgId: string,
+    siteId: string,
+    fromSeq: number,
+    toSeq: number,
+  ): Promise<AuditEvent[]>;
 }

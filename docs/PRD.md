@@ -1,12 +1,12 @@
 # SiteLog · Product Requirements Document
 
-| | |
-|---|---|
-| **Product** | SiteLog (working title): web-based compliance register for small healthcare sites |
-| **Version** | PRD v1.0 |
-| **Date** | 8 July 2026 |
-| **Author** | Anoop Varghese, Flutterly Ltd |
-| **Status** | Draft for build |
+|                         |                                                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Product**             | SiteLog (working title): web-based compliance register for small healthcare sites                                         |
+| **Version**             | PRD v1.0                                                                                                                  |
+| **Date**                | 8 July 2026                                                                                                               |
+| **Author**              | Anoop Varghese, Flutterly Ltd                                                                                             |
+| **Status**              | Draft for build                                                                                                           |
 | **Companion documents** | Product & Compliance Document v0.1 (to be revised to v0.2 for the web pivot), interactive prototype `sitelog-web-app.jsx` |
 
 ---
@@ -61,15 +61,15 @@ This PRD reflects the pivot from the original mobile-first concept to a **web ap
 
 ## 4. Success metrics
 
-| Metric | Target (first 6 months post-launch) |
-|---|---|
-| Activation: site completes setup and logs 5 checks within 14 days | 70% of new sites |
-| Median time to log a routine check (page open to saved) | Under 15 seconds |
-| Customer adherence rate (checks completed on time) after 60 days | 90%+ median per site |
-| Trial to paid conversion | 40% |
-| Monthly logo churn after month 3 | Under 2% |
-| Audit packs exported per active site per quarter | At least 1 |
-| Pilot outcome | Pembroke switches off paper after parallel run |
+| Metric                                                            | Target (first 6 months post-launch)            |
+| ----------------------------------------------------------------- | ---------------------------------------------- |
+| Activation: site completes setup and logs 5 checks within 14 days | 70% of new sites                               |
+| Median time to log a routine check (page open to saved)           | Under 15 seconds                               |
+| Customer adherence rate (checks completed on time) after 60 days  | 90%+ median per site                           |
+| Trial to paid conversion                                          | 40%                                            |
+| Monthly logo churn after month 3                                  | Under 2%                                       |
+| Audit packs exported per active site per quarter                  | At least 1                                     |
+| Pilot outcome                                                     | Pembroke switches off paper after parallel run |
 
 Instrument all of the above from day one (privacy-respecting, aggregate product analytics only).
 
@@ -94,17 +94,17 @@ Priorities: **P0** must ship in the MVP; **P1** fast follow within three months 
 - **RBAC-3 (P0).** The Owner can edit the role-to-permission matrix for Manager, Staff and Auditor. The Owner role always holds every permission and cannot be reduced (prevents lockout). Every toggle writes a `permission.changed` audit event.
 - **RBAC-4 (P0).** Default matrix:
 
-| Permission | Owner | Manager | Staff | Auditor |
-|---|---|---|---|---|
-| View dashboard | ✓ | ✓ | ✓ | ✓ |
-| Log checks | ✓ | ✓ | ✓ | |
-| Amend entries | ✓ | ✓ | | |
-| Edit schedules | ✓ | ✓ | | |
-| View audit history | ✓ | ✓ | | ✓ |
-| Export audit packs | ✓ | ✓ | | |
-| View team | ✓ | ✓ | | |
-| Manage team | ✓ | ✓ | | |
-| Change permissions | ✓ | | | |
+| Permission         | Owner | Manager | Staff | Auditor |
+| ------------------ | ----- | ------- | ----- | ------- |
+| View dashboard     | ✓     | ✓       | ✓     | ✓       |
+| Log checks         | ✓     | ✓       | ✓     |         |
+| Amend entries      | ✓     | ✓       |       |         |
+| Edit schedules     | ✓     | ✓       |       |         |
+| View audit history | ✓     | ✓       |       | ✓       |
+| Export audit packs | ✓     | ✓       |       |         |
+| View team          | ✓     | ✓       |       |         |
+| Manage team        | ✓     | ✓       |       |         |
+| Change permissions | ✓     |         |       |         |
 
 - **RBAC-5 (P0).** Invitations by email with role selection; invites expire after 14 days; acceptance and role changes are audited.
 - **RBAC-6 (P0).** Auditor access is granted via a **guest link**: read-only, scoped to one site, default expiry 14 days (max 90), revocable at any time. Creation, each access session, and revocation are audited. Guest links require the visitor to enter their name and organisation, which is stamped on their audit events.
@@ -239,33 +239,33 @@ Email is the primary channel. Every notification email deep-links via magic link
 
 ## 9. Data model (summary)
 
-| Entity | Key fields | Notes |
-|---|---|---|
-| organisation | name, billing status | Tenant root; orgId on every document |
-| site | name, address, working days, holidays, closures | Sequence counter for audit chain |
-| user | name, email, PIN hash (P1), MFA | |
-| membership | userId, orgId, role | One role per org |
-| rolePermissions | role → permission keys | Editable per RBAC-3 |
-| check | name, category, input schema, photo policy, assignee, guidance | Retired flag, never hard-deleted |
-| scheduleVersion | checkId, RRULE, due time, grace, effectiveFrom | Versioned per SCH-5 |
-| instance | checkId, scheduleVersionId, dueAt, state, lateFlag | Generated by scheduler |
-| entry | instanceId, values, actor, serverTimestamp, photos, exception, supersededBy, amendOf, reason | Immutable |
-| correctiveAction | entryId, notes, state, resolvedBy/At | |
-| auditEvent | siteId, seq, hash, prevHash, type, actor, payload, serverTimestamp | Server-write only |
-| guestLink | siteId, expiry, visitor identity, revoked | |
-| pack | parameters, storage path, generatedBy/At, chain statement | |
+| Entity           | Key fields                                                                                   | Notes                                |
+| ---------------- | -------------------------------------------------------------------------------------------- | ------------------------------------ |
+| organisation     | name, billing status                                                                         | Tenant root; orgId on every document |
+| site             | name, address, working days, holidays, closures                                              | Sequence counter for audit chain     |
+| user             | name, email, PIN hash (P1), MFA                                                              |                                      |
+| membership       | userId, orgId, role                                                                          | One role per org                     |
+| rolePermissions  | role → permission keys                                                                       | Editable per RBAC-3                  |
+| check            | name, category, input schema, photo policy, assignee, guidance                               | Retired flag, never hard-deleted     |
+| scheduleVersion  | checkId, RRULE, due time, grace, effectiveFrom                                               | Versioned per SCH-5                  |
+| instance         | checkId, scheduleVersionId, dueAt, state, lateFlag                                           | Generated by scheduler               |
+| entry            | instanceId, values, actor, serverTimestamp, photos, exception, supersededBy, amendOf, reason | Immutable                            |
+| correctiveAction | entryId, notes, state, resolvedBy/At                                                         |                                      |
+| auditEvent       | siteId, seq, hash, prevHash, type, actor, payload, serverTimestamp                           | Server-write only                    |
+| guestLink        | siteId, expiry, visitor identity, revoked                                                    |                                      |
+| pack             | parameters, storage path, generatedBy/At, chain statement                                    |                                      |
 
 ---
 
 ## 10. Release plan
 
-| Milestone | Scope | Target |
-|---|---|---|
-| M0 · Core | `@sitelog/core` recurrence, state machine, validation, hash chain, fully tested | Weeks 1 to 2 |
-| M1 · Register | Auth, org/site setup, RBAC + matrix, checks and schedules, logging, amendments, audit history UI, GP template pack | Weeks 3 to 6 |
-| M2 · Proof | Scheduler + missed handling, all P0 alerts and digests, dashboard, audit pack PDF, guest links | Weeks 7 to 9 |
-| M3 · Launch | Stripe billing, retention jobs, deliverability hardening, accessibility pass, backup/restore drill, Pembroke pilot begins | Weeks 10 to 12 |
-| Pilot | Four-week parallel run at Pembroke vs paper | Weeks 12 to 16 |
+| Milestone     | Scope                                                                                                                     | Target         |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| M0 · Core     | `@sitelog/core` recurrence, state machine, validation, hash chain, fully tested                                           | Weeks 1 to 2   |
+| M1 · Register | Auth, org/site setup, RBAC + matrix, checks and schedules, logging, amendments, audit history UI, GP template pack        | Weeks 3 to 6   |
+| M2 · Proof    | Scheduler + missed handling, all P0 alerts and digests, dashboard, audit pack PDF, guest links                            | Weeks 7 to 9   |
+| M3 · Launch   | Stripe billing, retention jobs, deliverability hardening, accessibility pass, backup/restore drill, Pembroke pilot begins | Weeks 10 to 12 |
+| Pilot         | Four-week parallel run at Pembroke vs paper                                                                               | Weeks 12 to 16 |
 
 **Pilot exit criteria:** zero missed-check false positives from the scheduler; adherence reporting matches the paper record; staff can log unaided after one demonstration; Sandra-equivalent generates a pack unaided; practice agrees to retire paper.
 
@@ -273,15 +273,15 @@ Email is the primary channel. Every notification email deep-links via magic link
 
 ## 11. Risks and mitigations
 
-| Risk | Mitigation |
-|---|---|
-| Paper is "free" and habitual; adoption stalls | Lead with the monthly preview email and the vaccine-loss saving; pilot testimonial; 20-minute onboarding |
-| Reminder emails hit spam, product silently dies | ALR-7 is launch-blocking; monitor delivery rates per domain |
-| Scheduler failure stops instance generation silently | NFR-8 external health check with paging |
-| Shared PCs undermine attribution | RBAC-7 kiosk + PIN as early P1; individual magic links reduce shared-login temptation at P0 |
-| Single-founder bandwidth | Ruthless P0 line above; domain core first so later work is assembly |
-| Legal exposure in DPA/terms | Solicitor review before pilot invoices; ICO registration in M3 |
-| Hash chain oversold | Describe precisely: tamper-evident within the platform, verified at export; never claim blockchain-style guarantees |
+| Risk                                                 | Mitigation                                                                                                          |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Paper is "free" and habitual; adoption stalls        | Lead with the monthly preview email and the vaccine-loss saving; pilot testimonial; 20-minute onboarding            |
+| Reminder emails hit spam, product silently dies      | ALR-7 is launch-blocking; monitor delivery rates per domain                                                         |
+| Scheduler failure stops instance generation silently | NFR-8 external health check with paging                                                                             |
+| Shared PCs undermine attribution                     | RBAC-7 kiosk + PIN as early P1; individual magic links reduce shared-login temptation at P0                         |
+| Single-founder bandwidth                             | Ruthless P0 line above; domain core first so later work is assembly                                                 |
+| Legal exposure in DPA/terms                          | Solicitor review before pilot invoices; ICO registration in M3                                                      |
+| Hash chain oversold                                  | Describe precisely: tamper-evident within the platform, verified at export; never claim blockchain-style guarantees |
 
 ---
 

@@ -1,4 +1,4 @@
-import type { BillingStatus } from "@sitelog/core";
+import type { BillingStatus } from '@sitelog/core';
 
 /**
  * Presentation-only mapping from `BillingStatus` to copy and badge styling
@@ -8,29 +8,31 @@ import type { BillingStatus } from "@sitelog/core";
  */
 export function billingStatusLabel(status: BillingStatus): string {
   switch (status) {
-    case "trialing":
-      return "Trialing";
-    case "active":
-      return "Active";
-    case "trial_expired":
-      return "Trial expired — read-only";
-    case "past_due":
-      return "Past due — read-only";
-    case "canceled":
-      return "Canceled — read-only";
+    case 'trialing':
+      return 'Trialing';
+    case 'active':
+      return 'Active';
+    case 'trial_expired':
+      return 'Trial expired — read-only';
+    case 'past_due':
+      return 'Past due — read-only';
+    case 'canceled':
+      return 'Canceled — read-only';
   }
 }
 
-export function billingStatusBadgeVariant(status: BillingStatus): "secondary" | "outline" | "destructive" {
+export function billingStatusBadgeVariant(
+  status: BillingStatus,
+): 'secondary' | 'outline' | 'destructive' {
   switch (status) {
-    case "active":
-      return "secondary";
-    case "trialing":
-      return "outline";
-    case "trial_expired":
-    case "past_due":
-    case "canceled":
-      return "destructive";
+    case 'active':
+      return 'secondary';
+    case 'trialing':
+      return 'outline';
+    case 'trial_expired':
+    case 'past_due':
+    case 'canceled':
+      return 'destructive';
   }
 }
 

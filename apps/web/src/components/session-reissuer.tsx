@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { useEffect } from "react";
-import { getFirebaseAuth } from "@/lib/firebase-client";
+import { useEffect } from 'react';
+import { getFirebaseAuth } from '@/lib/firebase-client';
 
 /**
  * NFR-5's 12h *idle* expiry with a rolling reissue window
@@ -31,14 +31,14 @@ export function SessionReissuer() {
     }
     function onVisibilityChange() {
       // Returning to the tab counts as activity; going hidden does not.
-      if (document.visibilityState === "visible") {
+      if (document.visibilityState === 'visible') {
         recordInteraction();
       }
     }
 
-    window.addEventListener("pointerdown", recordInteraction, { passive: true });
-    window.addEventListener("keydown", recordInteraction, { passive: true });
-    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener('pointerdown', recordInteraction, { passive: true });
+    window.addEventListener('keydown', recordInteraction, { passive: true });
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     async function reissue() {
       const user = auth.currentUser;
@@ -46,15 +46,15 @@ export function SessionReissuer() {
         return;
       }
       const idleFor = Date.now() - lastInteractionAt;
-      if (idleFor >= IDLE_CUTOFF_MS || document.visibilityState !== "visible") {
+      if (idleFor >= IDLE_CUTOFF_MS || document.visibilityState !== 'visible') {
         // Idle or backgrounded: let the cookie run down to its 12h expiry.
         return;
       }
       try {
         const idToken = await user.getIdToken();
-        await fetch("/api/auth/session", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+        await fetch('/api/auth/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ idToken }),
         });
       } catch {
@@ -66,9 +66,9 @@ export function SessionReissuer() {
     const interval = setInterval(reissue, CHECK_INTERVAL_MS);
     return () => {
       clearInterval(interval);
-      window.removeEventListener("pointerdown", recordInteraction);
-      window.removeEventListener("keydown", recordInteraction);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener('pointerdown', recordInteraction);
+      window.removeEventListener('keydown', recordInteraction);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, []);
 

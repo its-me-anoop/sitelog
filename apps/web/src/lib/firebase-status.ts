@@ -1,5 +1,5 @@
-import "server-only";
-import { isFirebaseAdminConfigured } from "@sitelog/firebase-adapter";
+import 'server-only';
+import { isFirebaseAdminConfigured } from '@sitelog/firebase-adapter';
 
 /**
  * Server-side readiness check used by every page that needs Firebase
@@ -12,13 +12,17 @@ import { isFirebaseAdminConfigured } from "@sitelog/firebase-adapter";
 export function isFirebaseClientConfigured(): boolean {
   return Boolean(
     process.env.NEXT_PUBLIC_FIREBASE_API_KEY &&
-      process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN &&
-      process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID &&
-      process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+    process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN &&
+    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID &&
+    process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
   );
 }
 
-export function getFirebaseReadiness(): { adminConfigured: boolean; clientConfigured: boolean; ready: boolean } {
+export function getFirebaseReadiness(): {
+  adminConfigured: boolean;
+  clientConfigured: boolean;
+  ready: boolean;
+} {
   const adminConfigured = isFirebaseAdminConfigured();
   const clientConfigured = isFirebaseClientConfigured();
   return { adminConfigured, clientConfigured, ready: adminConfigured && clientConfigured };

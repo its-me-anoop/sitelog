@@ -1,11 +1,15 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { getCompositionRoot } from "@/lib/composition-root";
-import { EditSiteForm } from "./edit-site-form";
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { getCompositionRoot } from '@/lib/composition-root';
+import { EditSiteForm } from './edit-site-form';
 
-export const metadata: Metadata = { title: "Edit site — SiteLog" };
+export const metadata: Metadata = { title: 'Edit site — SiteLog' };
 
-export default async function EditSitePage({ params }: { params: Promise<{ orgId: string; siteId: string }> }) {
+export default async function EditSitePage({
+  params,
+}: {
+  params: Promise<{ orgId: string; siteId: string }>;
+}) {
   const { orgId, siteId } = await params;
   const { sites } = getCompositionRoot();
   const site = await sites.getById(orgId, siteId);

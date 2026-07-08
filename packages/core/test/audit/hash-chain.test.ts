@@ -29,7 +29,9 @@ describe('computeEventHash', () => {
     combined.set(genesisBytes, 0);
     combined.set(payloadBytes, genesisBytes.length);
     const digest = await globalThis.crypto.subtle.digest('SHA-256', combined);
-    const expectedHex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    const expectedHex = [...new Uint8Array(digest)]
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
 
     const actualHex = await computeEventHash(hashing, {
       prevHash: null,
@@ -80,7 +82,9 @@ describe('computeEventHash', () => {
     };
 
     const hashA = await computeEventHash(hashing, base);
-    const hashB = await computeEventHash(hashing, { ...base } as typeof base & { description?: string });
+    const hashB = await computeEventHash(hashing, { ...base } as typeof base & {
+      description?: string;
+    });
 
     expect(hashA).toBe(hashB);
   });
@@ -128,13 +132,18 @@ describe('appendAuditEvent', () => {
   });
 
   it('stamps the siteId onto the produced event', async () => {
-    const { event } = await appendAuditEvent(hashing, 'site-42', { lastSeq: 0, lastHash: null }, {
-      type: 'site.created',
-      actor: { kind: 'user', id: 'u1', name: 'Sandra' },
-      payload: {},
-      timestamp: new Date('2026-07-08T09:14:03.512Z'),
-      description: 'Site created',
-    });
+    const { event } = await appendAuditEvent(
+      hashing,
+      'site-42',
+      { lastSeq: 0, lastHash: null },
+      {
+        type: 'site.created',
+        actor: { kind: 'user', id: 'u1', name: 'Sandra' },
+        payload: {},
+        timestamp: new Date('2026-07-08T09:14:03.512Z'),
+        description: 'Site created',
+      },
+    );
 
     expect(event.siteId).toBe('site-42');
   });

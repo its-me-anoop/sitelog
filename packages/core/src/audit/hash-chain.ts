@@ -1,6 +1,11 @@
 import type { HashingPort } from '../ports/hashing.js';
 import type { AuditEvent, AuditEventActor, AuditEventType } from '../domain/audit-event.js';
-import { canonicalJson, type AuditEventCanonicalPayload, type JsonRecord, type JsonValue } from './canonical-json.js';
+import {
+  canonicalJson,
+  type AuditEventCanonicalPayload,
+  type JsonRecord,
+  type JsonValue,
+} from './canonical-json.js';
 
 /** Literal substituted for a missing previous hash, per ARCHITECTURE.md §7,
  * so seq 1 is still deterministically verifiable and distinguishable from a
@@ -39,7 +44,10 @@ export function buildCanonicalPayload(input: ComputeEventHashInput): AuditEventC
 /**
  * `hash(n) = SHA256( bytes(prevHash(n-1) ?? "GENESIS") || bytes(canonicalJson(event(n))) )`
  */
-export async function computeEventHash(hashing: HashingPort, input: ComputeEventHashInput): Promise<string> {
+export async function computeEventHash(
+  hashing: HashingPort,
+  input: ComputeEventHashInput,
+): Promise<string> {
   // AuditEventCanonicalPayload is constructed exclusively from JSON-safe
   // primitives above (see buildCanonicalPayload); this is the one trusted
   // boundary where it is treated as the broader JsonValue canonicalJson

@@ -1,6 +1,13 @@
-import type { Invite } from "@sitelog/core";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
+import type { Invite } from '@sitelog/core';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
 
 export function PendingInvitesList({ invites }: { invites: Invite[] }) {
   return (
@@ -22,7 +29,9 @@ export function PendingInvitesList({ invites }: { invites: Invite[] }) {
                 <TableCell>
                   <Badge variant="outline">{invite.role}</Badge>
                 </TableCell>
-                <TableCell className="text-text-secondary">{invite.expiresAt.toLocaleDateString("en-GB")}</TableCell>
+                <TableCell className="text-text-secondary">
+                  {invite.expiresAt.toLocaleDateString('en-GB')}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

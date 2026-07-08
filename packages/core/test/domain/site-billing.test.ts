@@ -21,7 +21,9 @@ describe('resolveEffectiveBillingStatus', () => {
   });
 
   it('collapses to "trial_expired" at the exact instant trialEndsAt elapses (inclusive boundary)', () => {
-    expect(resolveEffectiveBillingStatus(baseBilling, baseBilling.trialEndsAt)).toBe('trial_expired');
+    expect(resolveEffectiveBillingStatus(baseBilling, baseBilling.trialEndsAt)).toBe(
+      'trial_expired',
+    );
   });
 
   it('does not collapse "trialing" if a subscription already exists (mid-trial checkout, ARCHITECTURE.md §9)', () => {
@@ -31,17 +33,31 @@ describe('resolveEffectiveBillingStatus', () => {
   });
 
   it('passes through "active" unchanged regardless of trialEndsAt', () => {
-    const billing: SiteBilling = { ...baseBilling, status: 'active', stripeSubscriptionId: 'sub_123' };
-    expect(resolveEffectiveBillingStatus(billing, new Date('2030-01-01T00:00:00.000Z'))).toBe('active');
+    const billing: SiteBilling = {
+      ...baseBilling,
+      status: 'active',
+      stripeSubscriptionId: 'sub_123',
+    };
+    expect(resolveEffectiveBillingStatus(billing, new Date('2030-01-01T00:00:00.000Z'))).toBe(
+      'active',
+    );
   });
 
   it('passes through "past_due" unchanged', () => {
-    const billing: SiteBilling = { ...baseBilling, status: 'past_due', stripeSubscriptionId: 'sub_123' };
+    const billing: SiteBilling = {
+      ...baseBilling,
+      status: 'past_due',
+      stripeSubscriptionId: 'sub_123',
+    };
     expect(resolveEffectiveBillingStatus(billing, new Date())).toBe('past_due');
   });
 
   it('passes through "canceled" unchanged', () => {
-    const billing: SiteBilling = { ...baseBilling, status: 'canceled', stripeSubscriptionId: 'sub_123' };
+    const billing: SiteBilling = {
+      ...baseBilling,
+      status: 'canceled',
+      stripeSubscriptionId: 'sub_123',
+    };
     expect(resolveEffectiveBillingStatus(billing, new Date())).toBe('canceled');
   });
 });

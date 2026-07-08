@@ -1,8 +1,13 @@
-import { NextResponse } from "next/server";
-import type Stripe from "stripe";
-import type { BillingStatus, SiteBilling, SiteBillingRepository } from "@sitelog/core";
-import { getCompositionRoot } from "@/lib/composition-root";
-import { getStripeClient, getWebhookSecret, isStripeConfigured, isStripeWebhookConfigured } from "@/lib/stripe";
+import { NextResponse } from 'next/server';
+import type Stripe from 'stripe';
+import type { BillingStatus, SiteBilling, SiteBillingRepository } from '@sitelog/core';
+import { getCompositionRoot } from '@/lib/composition-root';
+import {
+  getStripeClient,
+  getWebhookSecret,
+  isStripeConfigured,
+  isStripeWebhookConfigured,
+} from '@/lib/stripe';
 
 /**
  * Stripe webhook (ARCHITECTURE.md §9): belt-and-braces on top of the
@@ -27,12 +32,12 @@ export async function POST(request: Request): Promise<NextResponse> {
     // config must not crash on a stray webhook delivery. 200, not an
     // error — there is nothing actionable for an operator to do about a
     // webhook arriving at an intentionally unconfigured environment.
-    return NextResponse.json({ received: false, reason: "stripe-not-configured" }, { status: 200 });
+    return NextResponse.json({ received: false, reason: 'stripe-not-configured' }, { status: 200 });
   }
 
-  const signature = request.headers.get("stripe-signature");
+  const signature = request.headers.get('stripe-signature');
   if (!signature) {
-    return NextResponse.json({ error: "missing stripe-signature header" }, { status: 400 });
+    return NextResponse.json({ error: 'missing stripe-signature header' }, { status: 400 });
   }
 
   const rawBody = await request.text();
@@ -42,23 +47,26 @@ export async function POST(request: Request): Promise<NextResponse> {
   try {
     event = stripe.webhooks.constructEvent(rawBody, signature, getWebhookSecret());
   } catch (error) {
-    return NextResponse.json({ error: `invalid signature: ${(error as Error).message}` }, { status: 400 });
+    return NextResponse.json(
+      { error: `invalid signature: ${(error as Error).message}` },
+      { status: 400 },
+    );
   }
 
   const { siteBilling } = getCompositionRoot();
 
   switch (event.type) {
-    case "checkout.session.completed": {
+    case 'checkout.session.completed': {
       const session = event.data.object as Stripe.Checkout.Session;
       await syncSiteBilling(siteBilling, session.metadata, {
         stripeCustomerId: customerId(session.customer),
         stripeSubscriptionId: subscriptionId(session.subscription),
-        status: "active",
+        status: 'active',
         currentPeriodEnd: null,
       });
       break;
     }
-    case "customer.subscription.updated": {
+    case 'customer.subscription.updated': {
       const subscription = event.data.object as Stripe.Subscription;
       await syncSiteBilling(siteBilling, subscription.metadata, {
         stripeCustomerId: customerId(subscription.customer),
@@ -68,12 +76,12 @@ export async function POST(request: Request): Promise<NextResponse> {
       });
       break;
     }
-    case "customer.subscription.deleted": {
+    case 'customer.subscription.deleted': {
       const subscription = event.data.object as Stripe.Subscription;
       await syncSiteBilling(siteBilling, subscription.metadata, {
         stripeCustomerId: customerId(subscription.customer),
         stripeSubscriptionId: subscription.id,
-        status: "canceled",
+        status: 'canceled',
         currentPeriodEnd: currentPeriodEnd(subscription),
       });
       break;
@@ -88,7 +96,10 @@ export async function POST(request: Request): Promise<NextResponse> {
   return NextResponse.json({ received: true });
 }
 
-type BillingPatch = Pick<SiteBilling, "stripeCustomerId" | "stripeSubscriptionId" | "status" | "currentPeriodEnd">;
+type BillingPatch = Pick<
+  SiteBilling,
+  'stripeCustomerId' | 'stripeSubscriptionId' | 'status' | 'currentPeriodEnd'
+>;
 
 /**
  * Applies a Stripe-derived patch to the site named by the event's own
@@ -128,18 +139,20 @@ async function syncSiteBilling(
   await repo.updateBilling(orgId, siteId, next);
 }
 
-function customerId(customer: string | Stripe.Customer | Stripe.DeletedCustomer | null): string | null {
+function customerId(
+  customer: string | Stripe.Customer | Stripe.DeletedCustomer | null,
+): string | null {
   if (!customer) {
     return null;
   }
-  return typeof customer === "string" ? customer : customer.id;
+  return typeof customer === 'string' ? customer : customer.id;
 }
 
 function subscriptionId(subscription: string | Stripe.Subscription | null): string | null {
   if (!subscription) {
     return null;
   }
-  return typeof subscription === "string" ? subscription : subscription.id;
+  return typeof subscription === 'string' ? subscription : subscription.id;
 }
 
 function currentPeriodEnd(subscription: Stripe.Subscription): Date | null {
@@ -154,18 +167,18 @@ function currentPeriodEnd(subscription: Stripe.Subscription): Date | null {
  * not our `trial_expired`, governs any remaining trial period. */
 function mapSubscriptionStatus(status: Stripe.Subscription.Status): BillingStatus {
   switch (status) {
-    case "trialing":
-    case "active":
-      return "active";
-    case "past_due":
-    case "unpaid":
-    case "incomplete_expired":
-      return "past_due";
-    case "canceled":
-      return "canceled";
-    case "incomplete":
-    case "paused":
+    case 'trialing':
+    case 'active':
+      return 'active';
+    case 'past_due':
+    case 'unpaid':
+    case 'incomplete_expired':
+      return 'past_due';
+    case 'canceled':
+      return 'canceled';
+    case 'incomplete':
+    case 'paused':
     default:
-      return "past_due";
+      return 'past_due';
   }
 }

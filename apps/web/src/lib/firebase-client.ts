@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { getApps, initializeApp, type FirebaseApp } from "firebase/app";
-import { getAuth, type Auth } from "firebase/auth";
+import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
+import { getAuth, type Auth } from 'firebase/auth';
 
 /**
  * Browser Firebase SDK — Auth only (ARCHITECTURE.md §2: client components
@@ -14,16 +14,18 @@ import { getAuth, type Auth } from "firebase/auth";
 
 export class FirebaseClientNotConfiguredError extends Error {
   constructor() {
-    super("Firebase client SDK is not configured. Copy apps/web/.env.example to .env.local and fill in your Firebase project's web app config.");
+    super(
+      "Firebase client SDK is not configured. Copy apps/web/.env.example to .env.local and fill in your Firebase project's web app config.",
+    );
   }
 }
 
 export function isFirebaseClientConfigured(): boolean {
   return Boolean(
     process.env.NEXT_PUBLIC_FIREBASE_API_KEY &&
-      process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN &&
-      process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID &&
-      process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+    process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN &&
+    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID &&
+    process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
   );
 }
 

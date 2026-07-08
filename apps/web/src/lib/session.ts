@@ -1,8 +1,8 @@
-import "server-only";
-import { cookies } from "next/headers";
-import { getAdminAuth } from "@sitelog/firebase-adapter";
-import type { DecodedIdToken } from "firebase-admin/auth";
-import { SESSION_COOKIE_NAME } from "./session-cookie-name";
+import 'server-only';
+import { cookies } from 'next/headers';
+import { getAdminAuth } from '@sitelog/firebase-adapter';
+import type { DecodedIdToken } from 'firebase-admin/auth';
+import { SESSION_COOKIE_NAME } from './session-cookie-name';
 
 /**
  * Session cookie mint/verify (ARCHITECTURE.md §5). Every Server Component,
@@ -22,8 +22,12 @@ const SESSION_EXPIRES_IN_MS = 12 * 60 * 60 * 1000;
  * rather than a hand-rolled claim. */
 const REISSUE_AFTER_MS = 60 * 60 * 1000;
 
-export async function mintSessionCookie(idToken: string): Promise<{ cookie: string; expiresInMs: number }> {
-  const cookie = await getAdminAuth().createSessionCookie(idToken, { expiresIn: SESSION_EXPIRES_IN_MS });
+export async function mintSessionCookie(
+  idToken: string,
+): Promise<{ cookie: string; expiresInMs: number }> {
+  const cookie = await getAdminAuth().createSessionCookie(idToken, {
+    expiresIn: SESSION_EXPIRES_IN_MS,
+  });
   return { cookie, expiresInMs: SESSION_EXPIRES_IN_MS };
 }
 
@@ -32,8 +36,8 @@ export async function setSessionCookie(cookieValue: string, expiresInMs: number)
   store.set(SESSION_COOKIE_NAME, cookieValue, {
     httpOnly: true,
     secure: true,
-    sameSite: "lax",
-    path: "/",
+    sameSite: 'lax',
+    path: '/',
     maxAge: Math.floor(expiresInMs / 1000),
   });
 }
@@ -61,7 +65,12 @@ export async function getSession(): Promise<Actor | null> {
   }
   try {
     const decoded = await getAdminAuth().verifySessionCookie(cookie, true);
-    return { uid: decoded.uid, email: decoded.email ?? null, emailVerified: decoded.email_verified ?? false, decoded };
+    return {
+      uid: decoded.uid,
+      email: decoded.email ?? null,
+      emailVerified: decoded.email_verified ?? false,
+      decoded,
+    };
   } catch {
     return null;
   }
