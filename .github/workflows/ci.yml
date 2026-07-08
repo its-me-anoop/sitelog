@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Cancel superseded runs on the same branch/PR to keep the queue short and
+# avoid burning minutes on commits nobody cares about anymore.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Bump deliberately, in lockstep with the "engines"/packageManager fields —
+  # never let CI silently drift onto a newer Node than what's pinned locally.
+  NODE_VERSION: "24"
+
+jobs:
+  static-checks:
+    name: Lint, typecheck, format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+        # No `version:` input — resolved from the root package.json's
+        # "packageManager" field, so there is exactly one place pnpm's
+        # version is pinned.
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm -r lint
+
+      - name: Typecheck
+        run: pnpm -r typecheck
+
+      - name: Format check
+        run: pnpm format:check
+
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run unit tests
+        run: pnpm -r test
+
+  rules-emulator:
+    name: Firestore rules (emulator)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Rules-unit-testing needs a JVM under the hood (Firestore emulator is
+      # a Java process). Temurin 21 is the current LTS.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # Pinned to the current major only — firebase-tools has no lockfile of
+      # its own, so an unpinned `npx firebase-tools` would let CI drift onto
+      # a new major without anyone deciding to upgrade. Bump deliberately.
+      # `--only firestore` matches firebase.json's emulator block (auth is
+      # configured there too, for future use, but not needed by this suite
+      # yet — starting it would just cost time).
+      #
+      # `emulators:exec` is atomic: it starts the emulator, waits for it to
+      # be ready, runs the command, then tears the emulator down regardless
+      # of exit code — no leaked process, no port contention across retries,
+      # no manual start/wait/stop choreography to get wrong.
+      #
+      # `test:rules` doesn't exist in apps/web yet (rules tests land with
+      # the RBAC feature per docs/plan/milestone-1.md Phase 4). --if-present
+      # makes this job a real green check now and a real gate the moment
+      # that script is added — nobody has to remember to touch this file.
+      - name: Run rules tests against emulator
+        run: >-
+          npx --yes firebase-tools@14 emulators:exec --only firestore
+          "pnpm --filter @sitelog/web test:rules --if-present"

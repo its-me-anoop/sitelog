@@ -23,6 +23,8 @@ firebase-debug.log
 firestore-debug.log
 ui-debug.log
 pglite-debug.log
+# No real project ID exists yet; only .firebaserc.example is committed.
+.firebaserc
 
 # Testing
 coverage/

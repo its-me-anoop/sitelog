@@ -1,0 +1,15 @@
+// Fail-closed placeholder. Real org-scoped RBAC rules (tenancy isolation,
+// rolePermissions-driven checks, audit-collection server-write-only) land
+// with the RBAC feature — see docs/ARCHITECTURE.md §7/§8 and Phase 4 of
+// docs/plan/milestone-1.md. This file intentionally denies everything so
+// there is no accidental open-write window before that lands, and is
+// expected to be replaced wholesale (not patched) by that work.
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

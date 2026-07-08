@@ -1,0 +1,13 @@
+// Deny-all placeholder. Photo evidence storage is a later milestone
+// (see docs/PRD.md / docs/ARCHITECTURE.md) — this file exists only so
+// `firebase deploy` and the emulator config have a valid rules file
+// from day one.
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
