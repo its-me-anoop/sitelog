@@ -4,12 +4,59 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Maya's landing-page / brand type scale — see docs/design/landing-page.md §4 */
+@theme {
+  --text-display-hero: 4.5rem; /* 72px, desktop only — mobile handled per-component */
+  --text-display-hero--line-height: 1.08;
+  --text-display-lg: 2.75rem; /* 44px */
+  --text-display-lg--line-height: 1.15;
+  --text-display-md: 2.0625rem; /* 33px */
+  --text-display-md--line-height: 1.2;
+  --text-display-sm: 1.5625rem; /* 25px */
+  --text-display-sm--line-height: 1.3;
+  --text-lead: 1.25rem; /* 20px */
+  --text-lead--line-height: 1.6;
+  --text-body: 1rem; /* 16px */
+  --text-body--line-height: 1.65;
+  --text-body-sm: 0.875rem; /* 14px */
+  --text-body-sm--line-height: 1.6;
+  --text-label: 0.8125rem; /* 13px */
+  --text-label--line-height: 1.4;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-body);
+  --font-heading: var(--font-display);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+
+  /* Maya's brand palette — docs/design/landing-page.md §3 */
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-surface: var(--surface);
+  --color-border-strong: var(--border-strong);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-on-brand: var(--text-on-brand);
+  --color-brand-100: var(--brand-100);
+  --color-brand-300: var(--brand-300);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-accent-100: var(--accent-100);
+  --color-accent-600: var(--accent-600);
+  --color-accent-700: var(--accent-700);
+  --color-success-100: var(--success-100);
+  --color-success-600: var(--success-600);
+  --color-warning-100: var(--warning-100);
+  --color-warning-700: var(--warning-700);
+  --color-danger-100: var(--danger-100);
+  --color-danger-600: var(--danger-600);
+
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,38 +96,70 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* Neutrals — tinted toward brand hue 195, never pure black/white */
+  --bg: oklch(97.6% 0.006 195);
+  --bg-subtle: oklch(95.0% 0.008 195);
+  --surface: oklch(99.0% 0.004 195);
+  --border-strong: oklch(78.0% 0.012 195);
+
+  --text-primary: oklch(23.0% 0.014 195);
+  --text-secondary: oklch(42.0% 0.016 195);
+  --text-muted: oklch(55.0% 0.014 195);
+  --text-on-brand: oklch(98.0% 0.006 195);
+
+  /* Brand — deep teal-ink, Committed strategy */
+  --brand-100: oklch(93.0% 0.030 195);
+  --brand-300: oklch(75.0% 0.070 195);
+  --brand-500: oklch(48.0% 0.100 195);
+  --brand-600: oklch(38.0% 0.090 195);
+  --brand-700: oklch(31.0% 0.085 195);
+
+  /* Accent — warm clay, reserved for the evidence/proof motif only */
+  --accent-100: oklch(92.0% 0.035 55);
+  --accent-600: oklch(52.0% 0.140 55);
+  --accent-700: oklch(43.0% 0.130 55);
+
+  /* Status — state only, never decoration */
+  --success-100: oklch(93.0% 0.035 145);
+  --success-600: oklch(45.0% 0.110 145);
+  --warning-100: oklch(93.0% 0.040 80);
+  --warning-700: oklch(38.0% 0.110 75);
+  --danger-100: oklch(93.0% 0.030 25);
+  --danger-600: oklch(48.0% 0.160 25);
+
+  /* shadcn contract, mapped onto the brand palette above */
+  --background: var(--bg);
+  --foreground: var(--text-primary);
+  --card: var(--surface);
+  --card-foreground: var(--text-primary);
+  --popover: var(--surface);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--brand-600);
+  --primary-foreground: var(--text-on-brand);
+  --secondary: var(--bg-subtle);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--bg-subtle);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--brand-100);
+  --accent-foreground: var(--brand-700);
+  --destructive: var(--danger-600);
+  --border: oklch(88.0% 0.010 195);
+  --input: var(--border);
+  --ring: var(--brand-500);
+  --chart-1: var(--brand-300);
+  --chart-2: var(--brand-500);
+  --chart-3: var(--brand-700);
+  --chart-4: var(--accent-600);
+  --chart-5: var(--text-muted);
+  --radius: 0.5rem;
+  --sidebar: var(--bg-subtle);
+  --sidebar-foreground: var(--text-primary);
+  --sidebar-primary: var(--brand-600);
+  --sidebar-primary-foreground: var(--text-on-brand);
+  --sidebar-accent: var(--brand-100);
+  --sidebar-accent-foreground: var(--brand-700);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--brand-500);
 }
 
 .dark {
@@ -126,5 +205,58 @@
   }
   html {
     @apply font-sans;
+  }
+
+  /* Visible keyboard focus everywhere on the site — never on mouse click.
+     docs/design/landing-page.md §7: 2px brand-500 outline, 2px offset, :focus-visible only. */
+  :focus-visible {
+    outline: 2px solid var(--brand-500);
+    outline-offset: 2px;
+  }
+}
+
+/* §8 motion — hero ledger rows fade/rise in once on load, expo-out.
+   Disabled entirely under prefers-reduced-motion (content renders in final state). */
+@keyframes ledger-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-ledger-row {
+  animation: ledger-row-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ledger-row {
+    animation: none;
+  }
+}
+
+/* §8 motion — FAQ disclosure: opacity/translateY only, never height (progressive
+   enhancement via ::details-content; unsupported browsers get the native instant
+   toggle, which is fully functional on its own). */
+details.faq-item::details-content {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 180ms ease-out,
+    transform 180ms ease-out,
+    content-visibility 180ms allow-discrete;
+}
+
+details.faq-item[open]::details-content {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  details.faq-item::details-content {
+    transition: none;
   }
 }
