@@ -35,8 +35,8 @@ export function PricingSection() {
           </Link>
 
           <p className="mt-4 text-body-sm text-text-muted">
-            Billed monthly or annually per active site. Cancel any time during the trial with
-            nothing charged.
+            Billed monthly per active site — annual billing is on the way. Cancel any time during
+            the trial with nothing charged.
           </p>
         </div>
 

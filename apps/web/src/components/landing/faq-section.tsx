@@ -28,12 +28,12 @@ const FAQ_ITEMS: FaqItem[] = [
   },
   {
     question: 'How does pricing work across multiple sites?',
-    answer: `${formattedPricePerSite} per active site per month (or an annual rate), billed through the Owner's billing page. A three-site organisation pays for three sites. There's no per-user charge — invite as many staff as you need.`,
+    answer: `${formattedPricePerSite} per active site per month, billed through the Owner's billing page — annual billing is on the way. A three-site organisation pays for three sites. There's no per-user charge — invite as many staff as you need.`,
   },
   {
     question: 'What if six people share one computer at reception?',
     answer:
-      'Kiosk mode locks the shared screen to a due-checks list; completing a check requires selecting your name and entering your personal 4-digit PIN, then it re-locks. Every entry is attributed to a person, never to “the front desk PC.” (Available as an early add-on; individual magic-link sign-in from the monthly email covers most sites from day one.)',
+      'Kiosk mode locks the shared screen to a due-checks list; completing a check requires selecting your name and entering your personal 4-digit PIN, then it re-locks. Every entry is attributed to a person, never to “the front desk PC.” (Kiosk mode is coming shortly after launch; individual magic-link sign-in from the monthly email covers most sites from day one.)',
   },
   {
     question: 'What does an inspector actually receive?',

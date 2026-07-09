@@ -7,7 +7,7 @@ const ENTRIES: Entry[] = [
   {
     term: 'Kiosk mode for shared PCs.',
     description:
-      'Reception shares one computer between six people. Each check still requires a name and a 4-digit PIN, so every entry is attributable to a person, not a terminal.',
+      'Reception shares one computer between six people. Each check still requires a name and a 4-digit PIN, so every entry is attributable to a person, not a terminal. Coming shortly after launch.',
   },
   {
     term: 'Amendments, not edits.',
