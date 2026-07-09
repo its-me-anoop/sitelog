@@ -18,7 +18,7 @@ export function SignupForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<SignupErrorInfo | null>(null);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,7 +55,15 @@ export function SignupForm() {
       <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4" noValidate>
         {error ? (
           <Alert variant="destructive">
-            <AlertDescription>{error}</AlertDescription>
+            <AlertDescription>
+              {error.kind === 'email-in-use' ? (
+                <>
+                  That email already has an account — <Link href="/login">sign in instead</Link>.
+                </>
+              ) : (
+                error.text
+              )}
+            </AlertDescription>
           </Alert>
         ) : null}
 
@@ -101,16 +109,26 @@ export function SignupForm() {
   );
 }
 
-function mapSignupError(err: unknown): string {
+/**
+ * Signup errors, classified rather than pre-rendered: `email-in-use` is a
+ * distinct case because the UI offers a link to /login for it, not just
+ * text — see the `AlertDescription` branch above.
+ */
+export type SignupErrorInfo = { kind: 'email-in-use' } | { kind: 'message'; text: string };
+
+export function mapSignupError(err: unknown): SignupErrorInfo {
   const code = (err as { code?: string })?.code;
   switch (code) {
     case 'auth/email-already-in-use':
-      return 'An account already exists for that email. Try signing in instead.';
+      return { kind: 'email-in-use' };
     case 'auth/weak-password':
-      return 'Choose a password with at least 8 characters.';
+      return { kind: 'message', text: 'Choose a password with at least 8 characters.' };
     case 'auth/invalid-email':
-      return 'Enter a valid email address.';
+      return { kind: 'message', text: 'Enter a valid email address.' };
     default:
-      return 'Something went wrong creating your account. Please try again.';
+      return {
+        kind: 'message',
+        text: 'Something went wrong creating your account. Please try again.',
+      };
   }
 }

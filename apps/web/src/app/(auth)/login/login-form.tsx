@@ -170,17 +170,17 @@ export function LoginForm() {
   );
 }
 
-function mapLoginError(err: unknown): string {
+export function mapLoginError(err: unknown): string {
   const code = (err as { code?: string })?.code;
   switch (code) {
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/user-not-found':
-      return 'Incorrect email or password.';
+      return 'Email or password is incorrect.';
     case 'auth/invalid-email':
       return 'Enter a valid email address.';
     case 'auth/too-many-requests':
-      return 'Too many attempts. Please wait and try again.';
+      return 'Too many attempts — try again in a few minutes.';
     default:
       return 'Something went wrong signing you in. Please try again.';
   }
