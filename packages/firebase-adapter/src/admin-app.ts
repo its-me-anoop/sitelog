@@ -19,11 +19,12 @@ import { getAuth, type Auth } from 'firebase-admin/auth';
  */
 
 export class FirebaseAdminNotConfiguredError extends Error {
-  constructor() {
+  constructor(message?: string) {
     super(
-      'Firebase Admin SDK is not configured. Set FIREBASE_SERVICE_ACCOUNT (JSON) or ' +
-        'GOOGLE_APPLICATION_CREDENTIALS, or point FIRESTORE_EMULATOR_HOST / ' +
-        'FIREBASE_AUTH_EMULATOR_HOST at a running emulator. See apps/web/.env.example.',
+      message ??
+        'Firebase Admin SDK is not configured. Set FIREBASE_SERVICE_ACCOUNT (JSON) or ' +
+          'GOOGLE_APPLICATION_CREDENTIALS, or point FIRESTORE_EMULATOR_HOST / ' +
+          'FIREBASE_AUTH_EMULATOR_HOST at a running emulator. See apps/web/.env.example.',
     );
   }
 }
@@ -74,19 +75,26 @@ export function getAdminApp(): App {
 
   const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT;
   if (serviceAccountJson) {
-    const serviceAccount = JSON.parse(serviceAccountJson) as {
-      projectId: string;
-      clientEmail: string;
-      privateKey: string;
-    };
+    // Google's downloaded key file uses snake_case (project_id, client_email,
+    // private_key); accept that raw format as well as camelCase, since the
+    // docs tell people to paste the file verbatim.
+    const raw = JSON.parse(serviceAccountJson) as Record<string, string | undefined>;
+    const saProjectId = raw.project_id ?? raw.projectId;
+    const clientEmail = raw.client_email ?? raw.clientEmail;
+    const privateKey = raw.private_key ?? raw.privateKey;
+    if (!saProjectId || !clientEmail || !privateKey) {
+      throw new FirebaseAdminNotConfiguredError(
+        'FIREBASE_SERVICE_ACCOUNT is set but is missing project_id, client_email, or private_key.',
+      );
+    }
     app = initializeApp({
       credential: cert({
-        projectId: serviceAccount.projectId,
-        clientEmail: serviceAccount.clientEmail,
-        // Vercel env vars store literal "\n" — restore real newlines.
-        privateKey: serviceAccount.privateKey.replace(/\\n/g, '\n'),
+        projectId: saProjectId,
+        clientEmail,
+        // Some env stores keep literal "\n" — restore real newlines.
+        privateKey: privateKey.replace(/\\n/g, '\n'),
       }),
-      projectId: serviceAccount.projectId,
+      projectId: saProjectId,
     });
     return app;
   }
