@@ -19,6 +19,9 @@ export function VerifyEmailActions() {
     setError(null);
     try {
       const auth = getFirebaseAuth();
+      // The client SDK restores the signed-in user asynchronously after a
+      // page load; reading currentUser before that finishes sees null.
+      await auth.authStateReady();
       if (!auth.currentUser) {
         throw new Error('no-user');
       }
@@ -33,12 +36,30 @@ export function VerifyEmailActions() {
   async function handleContinue() {
     setStatus('checking');
     setError(null);
+    const auth = getFirebaseAuth();
     try {
-      const auth = getFirebaseAuth();
-      if (!auth.currentUser) {
-        throw new Error('no-user');
-      }
+      await auth.authStateReady();
+    } catch {
+      // fall through — currentUser check below covers it
+    }
+    if (!auth.currentUser) {
+      setStatus('error');
+      setError('Your session has expired. Sign in again to continue.');
+      return;
+    }
+    try {
       await auth.currentUser.reload();
+    } catch {
+      setStatus('error');
+      setError("Couldn't check your verification status. Try again in a moment.");
+      return;
+    }
+    if (!auth.currentUser.emailVerified) {
+      setStatus('error');
+      setError('Still not verified. Open the link in the email we sent, then try again.');
+      return;
+    }
+    try {
       const idToken = await auth.currentUser.getIdToken(true);
       const response = await fetch('/api/auth/session', {
         method: 'POST',
@@ -52,7 +73,7 @@ export function VerifyEmailActions() {
       router.refresh();
     } catch {
       setStatus('error');
-      setError('Still not verified. Open the link in the email we sent, then try again.');
+      setError("You're verified, but refreshing your session failed. Try again in a moment.");
     }
   }
 

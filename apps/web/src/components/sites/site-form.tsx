@@ -78,6 +78,9 @@ export function SiteForm({
       if (!result.ok) {
         setError(result.error.message);
       }
+    } catch {
+      // A rejected server action must surface, not silently reset the form.
+      setError('Something went wrong on our side. Please try again.');
     } finally {
       setSubmitting(false);
     }

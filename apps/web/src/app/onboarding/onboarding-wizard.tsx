@@ -34,6 +34,11 @@ export function OnboardingWizard() {
       }
       setOrgId(result.data.orgId);
       setStep('site');
+    } catch {
+      // A rejected server action (network failure, unhandled server error)
+      // must surface — without this the form silently resets (RBAC-9's
+      // "never silent" spirit applies to failures too).
+      setError('Something went wrong on our side. Please try again.');
     } finally {
       setSubmitting(false);
     }

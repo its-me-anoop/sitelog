@@ -112,7 +112,14 @@ export function getAdminFirestore(): Firestore {
     return firestore;
   }
   firestore = getFirestore(getAdminApp());
-  firestore.settings({ ignoreUndefinedProperties: true });
+  try {
+    firestore.settings({ ignoreUndefinedProperties: true });
+  } catch {
+    // settings() throws if already applied. Bundlers can instantiate this
+    // module more than once (per chunk), but getFirestore(app) returns the
+    // same underlying instance — the settings from the first instantiation
+    // are already in force, so this is safe to swallow.
+  }
   return firestore;
 }
 
