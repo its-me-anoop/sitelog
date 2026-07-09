@@ -1,5 +1,7 @@
 # SiteLog
 
+**Live:** https://sitelog-eight.vercel.app (production, Stripe test mode; Firebase project `my-shop-cdeac`, Firestore in europe-west2)
+
 SiteLog is a desktop-first web application that replaces the paper compliance logbooks kept by GP surgeries, dental practices, care homes and pharmacies. Sites record recurring statutory checks — Legionella temperatures, fire alarm tests, fridge temperatures, extinguisher inspections — against defined schedules, with enforced corrective actions for out-of-range results and a tamper-evident, append-only audit history. When an inspector asks for evidence, a manager exports a complete audit pack in one action.
 
 Four product principles drive every design decision (see [docs/PRD.md](docs/PRD.md) §1):
