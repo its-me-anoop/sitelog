@@ -85,7 +85,9 @@ export function HowItWorksSection() {
   return (
     <section id="how-it-works" className="py-24">
       <div className="mx-auto max-w-6xl px-6">
-        <h2 className="text-display-lg font-semibold text-text-primary">How it works</h2>
+        <h2 className="font-display text-display-lg font-semibold text-text-primary">
+          How it works
+        </h2>
 
         <ol className="mt-12 border-l border-brand-300">
           {STEPS.map((step, index) => (
@@ -94,7 +96,7 @@ export function HowItWorksSection() {
               className="grid grid-cols-1 gap-8 py-10 pl-8 first:pt-0 last:pb-0 md:grid-cols-2 md:items-center"
             >
               <div className={index % 2 === 1 ? 'md:order-2' : undefined}>
-                <h3 className="text-display-sm font-medium text-text-primary">
+                <h3 className="font-display text-display-sm font-medium text-text-primary">
                   {step.number} — {step.heading}
                 </h3>
                 <p className="mt-3 max-w-[60ch] text-body text-text-secondary">{step.body}</p>

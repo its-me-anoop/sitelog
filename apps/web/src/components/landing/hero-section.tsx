@@ -9,15 +9,15 @@ import { AuditLedgerPanel } from '@/components/landing/audit-ledger-panel';
  */
 export function HeroSection() {
   return (
-    <section className="pt-16 pb-12 md:pt-32 md:pb-24">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-x-12 gap-y-10 px-6 lg:grid-cols-[58fr_42fr] lg:items-center">
+    <section className="pt-16 pb-12 md:pt-32 md:pb-20">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-x-12 gap-y-10 px-6 lg:grid-cols-[58fr_42fr] lg:items-start">
         <div>
           <p className="text-label font-semibold tracking-[0.06em] text-text-muted uppercase">
             Compliance register for healthcare sites
           </p>
 
-          <h1 className="mt-4 max-w-2xl text-[56px] leading-[1.08] font-semibold text-text-primary md:text-display-hero">
-            The register that never lies.
+          <h1 className="font-display mt-4 max-w-2xl text-[56px] leading-[1.08] font-semibold text-text-primary md:text-display-hero">
+            The register that <em>never</em> lies.
           </h1>
 
           <p className="mt-6 max-w-[60ch] text-lead text-text-secondary">

@@ -10,7 +10,7 @@ export function TrustSection() {
     <section className="py-28">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 md:grid-cols-2 md:items-start">
         <div>
-          <h2 className="text-display-lg font-semibold text-text-primary">
+          <h2 className="font-display text-display-lg font-semibold text-text-primary">
             Tamper-evident, not magic.
           </h2>
 

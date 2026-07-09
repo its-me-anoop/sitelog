@@ -1,13 +1,15 @@
 type Entry = {
   term: string;
   description: string;
+  badge?: string;
 };
 
 const ENTRIES: Entry[] = [
   {
     term: 'Kiosk mode for shared PCs.',
+    badge: 'Coming soon',
     description:
-      'Reception shares one computer between six people. Each check still requires a name and a 4-digit PIN, so every entry is attributable to a person, not a terminal. Coming shortly after launch.',
+      'Reception shares one computer between six people. Each check still requires a name and a 4-digit PIN, so every entry is attributable to a person, not a terminal.',
   },
   {
     term: 'Amendments, not edits.',
@@ -27,21 +29,33 @@ const ENTRIES: Entry[] = [
 ];
 
 /**
- * Features block C — docs/design/landing-page.md §6.4.
- * A left-aligned definition list, not a card grid: no borders or containers
- * around each entry.
+ * Features block C — a two-column definition grid (was a single narrow
+ * column with an empty right half at desktop). Still no borders/containers
+ * around each entry — not a card grid.
  */
 export function FeatureBlockList() {
   return (
-    <dl className="flex flex-col gap-8">
-      {ENTRIES.map((entry) => (
-        <div key={entry.term}>
-          <dt>
-            <h4 className="text-display-sm font-medium text-text-primary">{entry.term}</h4>
-          </dt>
-          <dd className="mt-2 max-w-[65ch] text-body text-text-secondary">{entry.description}</dd>
-        </div>
-      ))}
-    </dl>
+    <div>
+      <h3 className="font-display text-display-sm font-medium text-text-primary">
+        More on the record.
+      </h3>
+      <dl className="mt-8 grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2">
+        {ENTRIES.map((entry) => (
+          <div key={entry.term}>
+            <dt className="flex flex-wrap items-baseline gap-x-2">
+              <h4 className="font-display text-display-sm font-medium text-text-primary">
+                {entry.term}
+              </h4>
+              {entry.badge ? (
+                <span className="text-label font-semibold tracking-[0.06em] text-text-muted uppercase">
+                  {entry.badge}
+                </span>
+              ) : null}
+            </dt>
+            <dd className="mt-2 max-w-[60ch] text-body text-text-secondary">{entry.description}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }

@@ -20,7 +20,7 @@ export function FeatureBlockMonthly() {
     <div className="grid grid-cols-1 gap-12 md:grid-cols-[2fr_3fr] md:items-center">
       <MonthlyEmailVisual />
       <div>
-        <h3 className="text-display-sm font-medium text-text-primary">
+        <h3 className="font-display text-display-sm font-medium text-text-primary">
           Built for the once-a-month user.
         </h3>
         <p className="mt-3 max-w-[60ch] text-body text-text-secondary">

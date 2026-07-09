@@ -18,7 +18,7 @@ export function PricingSection() {
             Pricing
           </p>
 
-          <p className="mt-4 text-display-lg font-semibold text-text-primary">
+          <p className="font-display mt-4 text-display-lg font-semibold text-text-primary">
             {formattedPricePerSite}
             <span className="text-body font-normal text-text-muted"> /site/month</span>
           </p>
@@ -41,7 +41,9 @@ export function PricingSection() {
         </div>
 
         <div className="md:col-span-2">
-          <h3 className="text-display-md font-medium text-text-primary">What&apos;s included</h3>
+          <h3 className="font-display text-display-md font-medium text-text-primary">
+            What&apos;s included
+          </h3>
 
           <div className="mt-4 flex max-w-[68ch] flex-col gap-4 text-body text-text-secondary">
             <p>

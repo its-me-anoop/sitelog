@@ -38,32 +38,37 @@ const LEDGER_ROWS: LedgerRow[] = [
  */
 export function AuditLedgerPanel() {
   return (
-    <div aria-hidden="true" className="rounded-lg border border-border bg-surface p-6">
-      <ul className="flex flex-col gap-4">
-        {LEDGER_ROWS.map((row, index) => (
-          <li
-            key={row.sequence}
-            className="animate-ledger-row flex flex-col gap-1 text-body-sm"
-            style={{ animationDelay: `${index * 60}ms` }}
-          >
-            <div className="flex flex-wrap items-baseline gap-x-2">
-              <span className="text-text-muted [font-variant-numeric:tabular-nums]">
-                {row.sequence}
-              </span>
-              <span className="text-text-muted [font-variant-numeric:tabular-nums]">
-                {row.timestamp}
-              </span>
-            </div>
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <span className="text-text-primary">{row.event}</span>
-              <span className="text-text-secondary">{row.author}</span>
-            </div>
-            <div className="text-brand-500 [font-variant-numeric:tabular-nums]">
-              hash {row.hash}
-            </div>
-          </li>
-        ))}
-      </ul>
+    <div>
+      <div aria-hidden="true" className="rounded-lg border border-border bg-surface p-6">
+        <ul className="flex flex-col gap-4">
+          {LEDGER_ROWS.map((row, index) => (
+            <li
+              key={row.sequence}
+              className="animate-ledger-row flex flex-col gap-1 text-body-sm"
+              style={{ animationDelay: `${index * 60}ms` }}
+            >
+              <div className="flex flex-wrap items-baseline gap-x-2">
+                <span className="text-text-muted [font-variant-numeric:tabular-nums]">
+                  {row.sequence}
+                </span>
+                <span className="text-text-muted [font-variant-numeric:tabular-nums]">
+                  {row.timestamp}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className="text-text-primary">{row.event}</span>
+                <span className="text-text-secondary">{row.author}</span>
+              </div>
+              <div className="text-brand-500 [font-variant-numeric:tabular-nums]">
+                hash {row.hash}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="mt-3 text-body-sm text-text-muted">
+        Illustrative excerpt, not live customer data.
+      </p>
     </div>
   );
 }

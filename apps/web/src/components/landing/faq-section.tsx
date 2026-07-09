@@ -51,17 +51,17 @@ export function FaqSection() {
   return (
     <section id="faq" className="py-20">
       <div className="mx-auto max-w-[72ch] px-6">
-        <h2 className="text-display-lg font-semibold text-text-primary">
+        <h2 className="font-display text-display-lg font-semibold text-text-primary">
           Frequently asked questions
         </h2>
 
         <div className="mt-8 flex flex-col divide-y divide-border">
           {FAQ_ITEMS.map((item) => (
-            <details key={item.question} className="faq-item py-6">
-              <summary className="cursor-pointer list-none text-display-sm font-medium text-text-primary marker:content-none">
+            <details key={item.question} className="faq-item py-5">
+              <summary className="cursor-pointer list-none text-lead font-semibold text-text-primary marker:content-none">
                 {item.question}
               </summary>
-              <p className="mt-3 max-w-[65ch] text-body text-text-secondary">{item.answer}</p>
+              <p className="mt-2 max-w-[65ch] text-body text-text-secondary">{item.answer}</p>
             </details>
           ))}
         </div>
